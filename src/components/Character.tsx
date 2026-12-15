@@ -15,7 +15,8 @@ import { gsap, intro, reducedMotion } from '../lib/scroll';
 import { startRig, type Rig } from '../lib/rig';
 
 const BOX = 360;   // her canvas, in CSS pixels, before scaling
-type Place = { id: string; face: Face; move: 'nod' | 'peek' | 'talk' | 'shades' };
+type Move = 'talk' | 'shades' | 'groove' | 'nod' | 'shake' | 'peek';
+type Place = { id: string; face: Face; move: Move };
 const PLACES: Place[] = [
   { id: 'work', face: 'smile', move: 'peek' },
   { id: 'experience', face: 'thinking', move: 'nod' },
@@ -48,13 +49,25 @@ export default function Character() {
     return () => { live = false; rig.current?.destroy(); rig.current = null; };
   }, []);
 
+  // her resting face (set when she arrives somewhere); short reactions always come back to it
+  const base = useRef<Face>('smile');
+  const back = useRef<ReturnType<typeof setTimeout>>();
+  const rmRef = useRef(reducedMotion());
+  const act = (m: Move) => { if (!rmRef.current) rig.current?.move(m); };          // reduced motion: no moves
+  const react = (f: Face, ms: number, then?: Face) => {
+    const R = rig.current; if (!R) return;
+    clearTimeout(back.current); R.express(f);
+    back.current = setTimeout(() => rig.current?.express(then ?? base.current), ms);
+  };
+  const settle = (f: Face) => { base.current = f; clearTimeout(back.current); rig.current?.express(f); };
+
   useEffect(() => {
-    const el = root.current!, rm = reducedMotion();
+    const el = root.current!, rm = rmRef.current;
     const cur = { x: innerWidth / 2, y: innerHeight * 0.86, s: 0.5, r: 0 };
-    let placed = false, at = '', shown = false, walkTill = 0;
+    let placed = false, at = '', shown = false, walkTill = 0, front = false, last = performance.now();
     const tick = () => {
+      const now = performance.now(), dt = Math.min(64, now - last) / 16.667; last = now;   // in 60fps frames
       const vw = innerWidth, vh = innerHeight;
-      // where she should be
       let want: Spot | null = null, id = '';
       if (character.splash) { want = { x: vw / 2, y: vh + 10, s: Math.min(vw, vh) * 0.4 / BOX }; id = 'splash'; }
       else if (character.summit) { want = character.summit; id = 'top'; }
@@ -65,70 +78,85 @@ export default function Character() {
       }
       if (!want) return;
       if (!shown && (character.splash || character.summit)) { shown = true; setOn(true); }
-      // glide there (a quick follow on the mountain, a softer walk between sections)
-      if (id === 'splash' && at !== 'splash') placed = false;          // she appears right there, under her name
-      if (at === 'splash' && id !== 'splash') walkTill = performance.now() + 1800;   // her walk out to the summit
-      const walking = performance.now() < walkTill;
-      setFront(character.splash || walking);                          // over the paper until she is out
-      const k = rm || !placed ? 1 : walking ? 0.05 : id === 'top' ? 0.22 : 0.075;
+      if (id === 'splash' && at !== 'splash') placed = false;
+      if (at === 'splash' && id !== 'splash') walkTill = now + 1800;
+      const walking = now < walkTill;
+      const f = character.splash || walking;
+      if (f !== front) { front = f; setFront(f); }                                     // only on change
+      // ease towards the spot, the same speed at any refresh rate
+      const k0 = rm || !placed ? 1 : walking ? 0.05 : id === 'top' ? 0.22 : 0.075;
+      const k = 1 - Math.pow(1 - k0, dt);
       const dx = want.x - cur.x;
       cur.x += dx * k; cur.y += (want.y - cur.y) * k; cur.s += (want.s - cur.s) * k;
-      cur.r += ((rm ? 0 : Math.max(-8, Math.min(8, dx * 0.02))) - cur.r) * 0.15;   // she leans the way she goes
+      // she leans only when she is really travelling (not while she rides the summit with the scroll)
+      const lean = rm || Math.abs(dx) < 40 ? 0 : Math.max(-6, Math.min(6, dx * 0.015));
+      cur.r += (lean - cur.r) * (1 - Math.pow(0.88, dt));
       placed = true;
-      // (transform origin: her bottom centre, so scaling and leaning keep her standing on the same spot)
       el.style.transform = `translate3d(${(cur.x - BOX / 2).toFixed(1)}px, ${(cur.y - BOX).toFixed(1)}px, 0) scale(${cur.s.toFixed(4)}) rotate(${cur.r.toFixed(2)}deg)`;
-      // arriving somewhere new: a little gesture
       if (id !== at) {
         at = id;
-        const p = PLACES.find(q => q.id === id), R = rig.current;
-        if (R) { if (p) { setTimeout(() => { R.express(p.face); R.move(p.move); }, 700); } else if (id === 'top') R.express('smile'); }
+        const p = PLACES.find(q => q.id === id);
+        if (rig.current) { if (p) setTimeout(() => { settle(p.face); act(p.move); }, 700); else if (id === 'top') settle('smile'); }
       }
     };
     gsap.ticker.add(tick);
-    // she follows the pointer with her eyes and head; while the page scrolls she glances the way it goes,
-    // and a fast flick surprises her
-    let px = innerWidth / 2, py = innerHeight / 2, lastY = scrollY, lastAct = performance.now(), flick = 0;
+    // she follows the pointer; when it leaves the window she looks back at you
+    let px = -1, py = -1, lastY = scrollY, lastAct = performance.now(), flick = 0, asleep = false;
+    const c1 = (v: number) => Math.max(-1, Math.min(1, v));
     const look = (sy = 0) => {
-      const b = el.getBoundingClientRect(), R = rig.current; if (!R) return;
-      R.lookAt((px - (b.left + b.width * 0.52)) / (innerWidth * 0.4), (py - (b.top + b.height * 0.36)) / (innerHeight * 0.4) + sy);
+      const R = rig.current; if (!R) return;
+      if (px < 0) { R.lookAt(0, c1(sy)); return; }
+      const b = el.getBoundingClientRect();
+      R.lookAt(c1((px - (b.left + b.width * 0.5)) / (innerWidth * 0.5)), c1((py - (b.top + b.height * 0.38)) / (innerHeight * 0.5) + sy));
     };
-    const move = (e: PointerEvent) => { px = e.clientX; py = e.clientY; lastAct = performance.now(); look(); };
+    // after 25s with nothing happening she dozes off; the next movement wakes her with a start
+    const wake = () => {
+      lastAct = performance.now();
+      if (asleep) { asleep = false; react('surprised', 700); }
+    };
+    const move = (e: PointerEvent) => { px = e.clientX; py = e.clientY; wake(); look(); };
+    const leave = (e: PointerEvent) => { if (!e.relatedTarget) { px = py = -1; look(); } };
     const scroll = () => {
-      const v = scrollY - lastY; lastY = scrollY; lastAct = performance.now();
-      look(Math.max(-0.6, Math.min(0.6, v * 0.02)));
-      const R = rig.current; if (!R || rm) return;
-      if (Math.abs(v) > 120 && performance.now() > flick) { flick = performance.now() + 4000; R.express('surprised'); setTimeout(() => R.express('smile'), 1200); }
+      const v = scrollY - lastY; lastY = scrollY; wake();
+      look(Math.max(-0.5, Math.min(0.5, v * 0.015)));
+      if (!rig.current || rm) return;
+      if (Math.abs(v) > 140 && performance.now() > flick) { flick = performance.now() + 5000; react('surprised', 900); }
     };
     addEventListener('pointermove', move, { passive: true });
+    document.documentElement.addEventListener('pointerleave', leave);
+    document.addEventListener('pointerout', leave);
     addEventListener('scroll', scroll, { passive: true });
-    // when the page is quiet for a while she does something small on her own
-    const IDLE: ('nod' | 'shades' | 'talk' | 'groove')[] = ['nod', 'shades', 'talk', 'nod', 'groove'];
-    let n = 0;
+    addEventListener('keydown', wake);
     const idle = setInterval(() => {
-      const R = rig.current; if (!R || rm || document.hidden) return;
-      if (performance.now() - lastAct > 6500) { R.move(IDLE[n++ % IDLE.length]); lastAct = performance.now(); }
-    }, 1500);
-    let ok = true; intro.then(() => { if (ok) setTimeout(() => rig.current?.move('peek'), 200); });
-    return () => { ok = false; gsap.ticker.remove(tick); removeEventListener('pointermove', move); removeEventListener('scroll', scroll); clearInterval(idle); };
+      if (!rig.current || asleep || document.hidden) return;
+      if (performance.now() - lastAct > 25000) { asleep = true; clearTimeout(back.current); rig.current.express('sleepy'); }
+    }, 1000);
+    // entrance: she peeks up as the hero opens, then says hello
+    let ok = true;
+    intro.then(() => { if (!ok) return; setTimeout(() => { act('peek'); setTimeout(() => ok && act('talk'), 1700); }, 200); });
+    return () => { ok = false; clearTimeout(back.current); gsap.ticker.remove(tick); removeEventListener('pointermove', move); document.documentElement.removeEventListener('pointerleave', leave); document.removeEventListener('pointerout', leave); removeEventListener('scroll', scroll); removeEventListener('keydown', wake); clearInterval(idle); };
   }, []);
 
-  const taps = useRef(0);
+  // taps: a short reaction, then back to how she was. Pointer cursor only over the parts that react.
   const tap = (e: React.MouseEvent<HTMLButtonElement>) => {
     const R = rig.current; if (!R) return;
+    if (e.detail === 0) { react('wink', 1500); return; }                                   // keyboard
     const b = cv.current!.getBoundingClientRect(), h = R.hit((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
-    if (h === 'shades') { R.move('shades'); return; }
-    if (h === 'nose') { R.express('laugh'); R.move('nod'); return; }
-    if (h === 'cheek') { R.express('shy'); return; }
-    // anywhere else: a different reaction each time
-    const seq: [Face, 'nod' | 'shake' | 'talk' | 'groove' | 'peek'][] = [['laugh', 'talk'], ['wink', 'nod'], ['surprised', 'shake'], ['smile', 'groove'], ['skeptical', 'talk'], ['laugh', 'peek']];
-    const [f, m] = seq[taps.current++ % seq.length]; R.express(f); R.move(m);
+    if (h === 'shades') { act('shades'); return; }
+    if (h === 'hair') { act('shake'); return; }
+    const f: Partial<Record<string, Face>> = { nose: 'surprised', cheek: 'shy', face: 'wink', shirt: 'laugh' };
+    if (h && f[h]) react(f[h]!, 1500);
   };
-  const hover = (on: boolean) => { const R = rig.current; if (!R) return; if (on) { R.express('smile'); R.move('nod'); } };
+  const aim = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const R = rig.current, t = e.currentTarget; if (!R) return;
+    const b = cv.current!.getBoundingClientRect();
+    t.style.cursor = R.hit((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height) ? 'pointer' : 'default';
+  };
 
   return (
     <div className={`char${on ? ' is-on' : ''}${front ? ' is-front' : ''}`} ref={root} style={{ width: BOX, height: BOX }}>
       {none ? <img className="char__art" src="/assets/avatar/shailja.webp" alt="" draggable={false} /> : <canvas className="char__art" ref={cv} />}
-      <button type="button" className="char__hit" onClick={tap} onPointerEnter={() => hover(true)} onFocus={() => hover(true)} aria-label={story.hearts} />
+      <button type="button" className="char__hit" onClick={tap} onPointerMove={aim} aria-label={story.hearts} />
     </div>
   );
 }

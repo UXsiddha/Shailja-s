@@ -73,7 +73,7 @@ Since 0135 this folder **is a git repository**, pushed to **github.com/UXsiddha/
 
 ## Rules the owner has set (follow them)
 1. **Never publish without asking.** `scripts/publish-homepage.sh` rsyncs into `~/portfolio-case-studies/homepage` and pushes. That clone's origin is UXsiddha/shailjasPortfolio; its upstream is HelljaShailja/portfolio-case-studies. Decisions up to 0134 were published on 2026-12-15 at the owner's request. `/about` is a client route: publishing needs a `404.html` copy of `index.html` (or a hash route) for direct visits.
-2. **Log every change of direction** as a new `decisions/NNNN-*.md` (next is **0136**) and a row in `decisions/README.md`. When something is reversed, mark the old row "Superseded by" or "Reverted by NNNN"; don't rewrite old files.
+2. **Log every change of direction** as a new `decisions/NNNN-*.md` (next is **0137**) and a row in `decisions/README.md`. When something is reversed, mark the old row "Superseded by" or "Reverted by NNNN"; don't rewrite old files.
 3. **Copy goes in `src/content.ts`.**
 4. **Never invent facts about Shailja** (decision 0007). Unknowns are visible `[bracketed placeholders]` (rendered dashed by `Ph` in `Experience.tsx`), e.g. `[Your photo]`, `[City]`, `[email — to supply]`. New text must come from copy already on the site.
 5. **No copying or hotlinking reference sites' images.** Openly licensed photos (Wikimedia Commons) are fine, credited on the page with licence and changes. Otherwise render your own (as with the footer clouds).
@@ -120,7 +120,8 @@ Since 0135 this folder **is a git repository**, pushed to **github.com/UXsiddha/
 - **0132:** the home page as an immersive light pixel world after sanskritipamnani.vercel.app (superseded).
 - **0133:** the mountain journey after oorjakapoor.com with her live rig; Work as the VEKTOR LAB strip in light mode.
 - **0134:** snow mountain, sunlight glare (no colourful backgrounds), hero text from the start, her live pin walks the trail then follows the sections, Work fixed; published.
-- **0135 (current):** a shader-painted mountain with motion (`lib/terrain.ts`); her whole live figure from splash to summit to sections (`Character.tsx`); a sticker preloader; smoother transitions; Work after oorjakapoor.com/work; the repo is now UXsiddha/Shailja-s.
+- **0135:** a shader-painted mountain with motion (`lib/terrain.ts`); her whole live figure from splash to summit to sections (`Character.tsx`); a sticker preloader; smoother transitions; Work after oorjakapoor.com/work; the repo is now UXsiddha/Shailja-s.
+- **0136 (current):** her motion fixed in `Character.tsx`: frame-rate independent glide, taps that return to her resting face, sleepy after 25s idle, no random moves, no moves under reduced motion.
 
 ## Open items / placeholders
 - Email, LinkedIn and `site.location` are still placeholders in `content.ts` (for when contact returns).
