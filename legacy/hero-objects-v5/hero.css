@@ -1,0 +1,867 @@
+/* =============================================================
+   HERO — Shailja's world: a curated collection of objects on paper.
+   Objects are authored at a 1440×900 reference and scaled by --k
+   (set in ObjectCanvas from the stage size). Each object's centre is
+   placed with --x / --y (% of its zone); --s and --r refine scale and
+   angle. One light, top-left → every shadow falls down-right.
+   Layout tables: desktop (default) · tablet portrait · mobile ≤ 760.
+   ============================================================= */
+.hero {
+  --k: 1;
+  --paper: #F7F3EC;
+  --shadow-obj: drop-shadow(1px 2px 1.5px rgba(30, 29, 43, .12)) drop-shadow(8px 18px 18px rgba(30, 29, 43, .15));
+  --shadow-lift: drop-shadow(2px 4px 2px rgba(30, 29, 43, .1)) drop-shadow(16px 34px 26px rgba(30, 29, 43, .17));
+  --lamp-x: 50%; --lamp-y: 58%;
+  position: relative; height: 100vh; height: 100svh; min-height: 620px;
+  /* clip sideways only: objects drifting down as the hero leaves fade out across the edge instead of being cut by it */
+  overflow-x: clip; overflow-y: visible;
+  /* no background of its own: the paper and the grid are shared layers behind the hero and Work (.home, decision 0035) */
+  background: transparent;
+  isolation: isolate;
+}
+:root[data-theme="night"] .hero { --paper: #1D1B27; }
+
+/* paper: warm off-white with lavender and periwinkle washes + fibres */
+.hero__paper { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hero__paper::after { content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"); }
+.hero__wash { display: none; }  /* colour washes removed — the paper stays flat; the lamp is the only light */
+.hero__wash--a { width: 62vw; height: 62vw; right: -16vw; top: -24vw; background: radial-gradient(closest-side, rgba(201, 199, 242, .75), rgba(201, 199, 242, 0)); }
+.hero__wash--b { width: 54vw; height: 54vw; left: -18vw; bottom: -30vw; background: radial-gradient(closest-side, rgba(140, 147, 240, .32), rgba(140, 147, 240, 0)); }
+:root[data-theme="night"] .hero__wash--a { opacity: .25; } :root[data-theme="night"] .hero__wash--b { opacity: .4; }
+/* lamp: the room dims a touch and a warm pool spreads around the lamp */
+.hero__dusk { display: none; }   /* replaced by .hero__warmth (decision 0038) */
+.hero__glow { position: absolute; left: var(--lamp-x); top: var(--lamp-y); width: calc(var(--k) * 1100px); aspect-ratio: 1; translate: -50% -55%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 214, 140, .62), rgba(255, 205, 130, .26) 45%, rgba(255, 205, 130, 0)); mix-blend-mode: soft-light; opacity: 0; scale: .7;
+  transition: opacity 1s var(--ease), scale 1.2s var(--ease); }
+
+.hero.is-lamp-on .hero__glow { opacity: 1; scale: 1; mix-blend-mode: normal; }
+
+/* ------------------------------ canvas ------------------------------ */
+.oc { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.ho { position: absolute; left: var(--x); top: var(--y); z-index: var(--z, 3); pointer-events: auto;
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(calc(var(--k) * var(--s, 1))); }
+.ho__scroll { will-change: transform; }   /* one layer per object; drag/tilt are promoted by their transforms while moving */
+.ho__drag.is-draggable { cursor: grab; touch-action: none; }
+.ho__drag.is-draggable:active { cursor: grabbing; }
+
+.obj-btn { position: relative; display: block; padding: 0; margin: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+.ho__drag.is-draggable .obj-btn { cursor: inherit; }
+.obj-btn:focus-visible { outline: none; }
+.obj-btn:focus-visible > svg, .obj-btn:focus-visible > span:first-child { outline: 2px solid var(--peri-ink); outline-offset: 6px; border-radius: 12px; }
+.obj-btn svg { display: block; overflow: visible; }
+.obj-btn > svg, .sign__body, .rio__photo, .flight__float, .ltag, .tools__stack, .doodle { filter: var(--shadow-obj); transition: filter var(--dur-base) var(--ease), translate .5s var(--ease), rotate .5s var(--ease); }
+
+/* hand-written notes that appear on hover / tap */
+.obj-note { position: absolute; white-space: nowrap; font-size: 24px; color: var(--peri-ink); pointer-events: none; opacity: 0; translate: 0 6px; rotate: -4deg;
+  transition: opacity var(--dur-base) var(--ease), translate var(--dur-base) var(--ease); }
+@media (hover: hover) { .obj-btn:hover .obj-note, .tools:hover .obj-note { opacity: 1; translate: 0 0; } }
+.obj-btn:focus-visible .obj-note { opacity: 1; translate: 0 0; }
+
+.tidy { position: absolute; z-index: 8; right: var(--pad); bottom: clamp(20px, 3.4vh, 36px); height: 32px; padding: 0 12px; border-radius: var(--r-ctl);
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink-2); cursor: pointer; }
+
+/* --------------------------- introduction --------------------------- */
+/* Centred on the canvas; objects are laid out around a clear rectangle (≈ 34–66% × 28–72%). */
+.intro { position: absolute; z-index: 5; left: 50%; top: var(--intro-y, 49%); translate: -50% -50%; width: min(calc(var(--k) * 640px), 86vw); pointer-events: none; text-align: center; }
+.intro__inner { display: grid; justify-items: center; }
+.intro__title { margin: 0; display: grid; justify-items: center; font: 600 max(44px, calc(var(--k) * 116px))/.86 var(--display); font-stretch: 100%; letter-spacing: -.055em; color: var(--ink); }
+.intro__line { display: block; overflow: hidden; padding: .04em .05em .08em; margin-bottom: -.06em; }
+.intro__i { display: inline-block; transform-origin: 50% 100%; }
+.intro__line--0 { font: italic 400 .34em/1 var(--display); font-stretch: 100%; letter-spacing: -.015em; color: var(--ink-2); margin-bottom: .2em; }
+.intro__line--1 { font-weight: 750; font-stretch: 112%; letter-spacing: -.05em; translate: -.18em 0; }
+.intro__line--2 { font-style: italic; font-weight: 300; font-stretch: 86%; letter-spacing: -.035em; translate: .26em 0; }
+.intro__dot { color: var(--peri); }
+.intro__line-sub { margin: max(18px, calc(var(--k) * 30px)) 0 0; font: 600 max(18px, calc(var(--k) * 25px))/1.15 var(--display); font-stretch: 96%; letter-spacing: -.015em; color: var(--ink); }
+.intro__amp { font-style: italic; font-weight: 400; color: var(--peri-ink); }
+.intro__support { max-width: 34ch; margin: max(10px, calc(var(--k) * 12px)) 0 0; font: 400 max(15px, calc(var(--k) * 18px))/1.5 var(--sans); color: var(--ink-2); text-wrap: balance; }
+
+/* ------------------------------ scroll cue ------------------------------ */
+.scroll-cue { position: absolute; z-index: 6; left: 50%; bottom: clamp(16px, 3vh, 32px); translate: -50% 0; }
+.scroll-cue__btn { display: inline-flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 12px; border: 0; background: none; cursor: pointer; color: var(--ink-2); }
+.scroll-cue__btn .mono { letter-spacing: .16em; text-transform: uppercase; font-size: var(--fs-12); }
+.scroll-cue__arrow { display: grid; place-items: center; width: 34px; height: 46px; border-radius: 17px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.scroll-cue__arrow svg { animation: cue 1.8s var(--ease) 2.6s 3 both; }   /* three nudges once it appears, then still */
+@keyframes cue { 0% { translate: 0 -6px; opacity: 0; } 30% { opacity: 1; } 70% { translate: 0 6px; opacity: 1; } 100% { translate: 0 8px; opacity: 0; } }
+@media (hover: hover) { .scroll-cue__btn:hover { color: var(--peri-ink); } }
+
+/* =============================================================
+   Objects
+   ============================================================= */
+
+/* A. Rio */
+.rio__svg { width: 300px; height: auto; }
+.rio__tagtext { font: 800 13px/1 var(--display); letter-spacing: .12em; }
+.rio__tag { transform-box: view-box; transform-origin: 130px 171px; }
+.rio__ear { transform-box: view-box; }
+.rio__ear--l { transform-origin: 100px 84px; } .rio__ear--r { transform-origin: 160px 84px; }
+.rio__photo { position: relative; display: block; width: 300px; }
+.rio__photo img { width: 100%; height: auto; filter: drop-shadow(0 0 0 #fff) drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff); }
+.rio__phototag { position: absolute; left: 50%; top: 46%; width: 60px; translate: -50% 0; }
+.obj-note--rio { left: 52%; top: 92%; rotate: -6deg; }
+@media (hover: hover) {
+  .rio:hover > svg, .rio:hover .rio__photo { filter: var(--shadow-lift); translate: 0 -10px; rotate: 2deg; }
+  .rio:hover .rio__tag { animation: tag-swing 1.6s var(--ease) both; }
+  .rio:hover .rio__ear--l { animation: ear-l .9s var(--ease) .1s both; }
+  .rio:hover .rio__ear--r { animation: ear-r .9s var(--ease) .25s both; }
+}
+.rio.is-poked > svg, .rio.is-poked .rio__photo { animation: rio-wiggle .7s var(--ease); }
+.rio.is-poked .rio__tag { animation: tag-swing 1.6s var(--ease) both; }
+.rio.is-poked .obj-note { opacity: 1; translate: 0 0; }
+@keyframes tag-swing { 0% { rotate: 0deg; } 18% { rotate: 16deg; } 40% { rotate: -11deg; } 60% { rotate: 6deg; } 80% { rotate: -3deg; } 100% { rotate: 0deg; } }
+@keyframes ear-l { 0%, 100% { rotate: 0deg; } 35% { rotate: -7deg; } 65% { rotate: 3deg; } }
+@keyframes ear-r { 0%, 100% { rotate: 0deg; } 35% { rotate: 7deg; } 65% { rotate: -3deg; } }
+@keyframes rio-wiggle { 0%, 100% { rotate: 0deg; translate: 0 0; } 25% { rotate: -4deg; translate: 0 -8px; } 50% { rotate: 3deg; translate: 0 -4px; } 75% { rotate: -1.5deg; translate: 0 -2px; } }
+
+/* B. Peach iced tea */
+.tea__svg { width: 170px; height: auto; }
+.tea__liquid, .tea__ice, .tea__wedge, .ice { transform-box: fill-box; transform-origin: center; }
+.obj-note--tea { right: 82%; top: 70%; rotate: -6deg; }
+@media (hover: hover) {
+  .tea:hover > svg { filter: var(--shadow-lift); translate: 0 -8px; rotate: -2deg; }
+  .tea:hover .tea__ice { animation: ice-bob 2.4s ease-in-out infinite; }
+  .tea:hover .tea__liquid { animation: slosh 2.4s ease-in-out infinite; }
+}
+.tea.is-stir-a .tea__ice { animation: stir-a 1s var(--ease); }
+.tea.is-stir-b .tea__ice { animation: stir-b 1s var(--ease); }
+.tea.is-stir-a .tea__liquid, .tea.is-stir-b .tea__liquid { animation: slosh 1s var(--ease); }
+@keyframes ice-bob { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -3px; rotate: 2deg; } }
+@keyframes slosh { 0%, 100% { rotate: 0deg; } 30% { rotate: -2deg; } 65% { rotate: 1.5deg; } }
+@keyframes stir-a { 0% { translate: 0 0; } 30% { translate: 6px 3px; rotate: 6deg; } 60% { translate: -5px 1px; rotate: -4deg; } 100% { translate: 0 0; rotate: 0deg; } }
+@keyframes stir-b { 0% { translate: 0 0; } 30% { translate: -6px 3px; rotate: -6deg; } 60% { translate: 5px 1px; rotate: 4deg; } 100% { translate: 0 0; rotate: 0deg; } }
+
+/* C. Lighter */
+.lighter__svg { width: 90px; height: auto; }
+.lighter__lid { transform-box: view-box; transform-origin: 76px 58px; transition: rotate .5s var(--ease); }
+.lighter__inside { opacity: 0; transition: opacity .25s var(--ease) .15s; }
+.lighter.is-open .lighter__lid { rotate: 118deg; }
+.lighter.is-open .lighter__inside { opacity: 1; }
+.lighter__sparks { opacity: 0; transform-box: view-box; transform-origin: 42px 26px; }
+.lighter.is-open .lighter__sparks { animation: lighter-spark .45s var(--ease) .18s both; }
+@keyframes lighter-spark { 0% { opacity: 0; scale: .3; } 30% { opacity: 1; } 100% { opacity: 0; scale: 1.25; } }
+.lighter__flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.2s ease-in-out infinite; }
+.obj-note--lighter { left: 20%; top: 102%; rotate: 5deg; }
+@keyframes flicker { 0%, 100% { scale: 1 1; } 30% { scale: .94 1.06; } 60% { scale: 1.04 .96; } }
+@media (hover: hover) { .lighter:hover > svg { filter: var(--shadow-lift); translate: 0 -10px; rotate: 9deg; } }
+
+/* D. Lamp */
+.lamp__svg { width: 190px; height: auto; }
+.lamp__halo { opacity: 0; transition: opacity .8s var(--ease); }
+.lamp__globe { transition: fill .4s; }
+.lamp__cord { transform-box: view-box; transform-origin: 150px 92px; transition: translate .25s var(--ease); }
+.lamp.is-on .lamp__halo { opacity: 1; }
+.lamp:active .lamp__cord { translate: 0 6px; }
+.lamp__state { position: absolute; left: 76%; top: 52%; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.lamp.is-on .lamp__state { color: #8A5A12; border-color: rgba(226, 183, 90, .5); background: #FFF6DE; }
+@media (hover: hover) { .lamp:hover > svg { translate: 0 -4px; } .lamp:hover .lamp__cord { animation: cord 1.2s var(--ease); } }
+@keyframes cord { 0%, 100% { rotate: 0deg; } 30% { rotate: 8deg; } 65% { rotate: -5deg; } }
+
+/* E. Flight */
+.flight { width: 340px; height: 210px; }
+.flight__route { position: absolute; left: 0; top: 60px; width: 320px; height: 130px; }
+.flight__float { position: absolute; right: -10px; top: 0; width: 170px; }
+.flight__plane { width: 100%; height: auto; rotate: -14deg; transition: translate .9s var(--ease), rotate .9s var(--ease); }
+@keyframes float { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -8px; rotate: 2deg; } }
+@media (hover: hover) { .flight:hover .flight__plane { translate: 22px -14px; rotate: -20deg; } }
+.flight.is-go .flight__plane { translate: 22px -14px; rotate: -20deg; }
+.ltag { position: absolute; left: 30px; top: 106px; display: block; rotate: -10deg; transform-origin: 100% 0; }
+.ltag__string { position: absolute; right: -44px; top: -24px; width: 60px; height: 40px; filter: none; }
+.ltag__paper { position: relative; display: grid; gap: 2px; width: 128px; padding: 10px 10px 10px 30px; color: #4E3B22;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), #D8BE92;
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px), 0 14px); }
+.ltag__hole { position: absolute; left: 10px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 2.5px #F3E6CC; }
+.ltag__route { display: flex; gap: 6px; font-size: 11px; letter-spacing: .08em; }
+.ltag__route b { font-weight: 600; }
+.ltag .ltag__note { font-size: 17px; color: #6A2436; line-height: 1; }
+@media (hover: hover) { .flight:hover .ltag { animation: sway 1.4s var(--ease); } }
+@keyframes sway { 0%, 100% { rotate: -10deg; } 35% { rotate: -2deg; } 70% { rotate: -13deg; } }
+
+/* F. Passport — base styles in passport.css; here only its place in the composition */
+
+/* G. Gwalior sign — slight perspective, wobbles on its posts */
+.sign__body { display: block; transform: rotateY(-16deg) rotateX(4deg); transform-origin: 50% 100%; }
+.sign__svg { width: 280px; height: auto; }
+.sign__name { font: 700 46px/1 var(--display); font-stretch: 88%; letter-spacing: .02em; }
+.sign__dist { font: 700 30px/1 var(--display); font-stretch: 88%; letter-spacing: .04em; }
+.obj-note--sign { display: flex; align-items: flex-end; gap: 4px; left: 34%; bottom: 100%; rotate: -4deg; }
+.sign.is-noted .obj-note { opacity: 1; translate: 0 0; }
+@media (hover: hover) { .sign:hover .sign__body { filter: var(--shadow-lift); animation: wobble 1.2s var(--ease); } }
+@keyframes wobble { 0%, 100% { transform: rotateY(-16deg) rotateX(4deg) rotateZ(0); } 30% { transform: rotateY(-8deg) rotateX(4deg) rotateZ(-2.5deg); } 60% { transform: rotateY(-20deg) rotateX(4deg) rotateZ(1.5deg); } }
+
+/* H. Creative tools — thick tiles; the stack fans out */
+.tools { position: relative; width: 300px; height: 130px; }
+.tools__hit { position: absolute; inset: -10px; z-index: 30; border: 0; background: none; cursor: pointer; border-radius: 20px; }
+.ho__drag.is-draggable .tools__hit { cursor: inherit; }
+.tools__hit:focus-visible { outline: 2px solid var(--peri-ink); outline-offset: 4px; }
+.tools__stack { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+.tile { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; z-index: calc(10 - var(--i));
+  /* stacked: a tight fan; popped (hover / tap): an arc, each tile on its own, names showing */
+  --tx: calc(var(--d) * 15px); --ty: calc(var(--i) * -2px); --tr: calc(var(--d) * 5deg);
+  transform: translate(var(--tx), var(--ty)) rotate(var(--tr));
+  transition: transform .55s cubic-bezier(.34, 1.4, .64, 1) calc(var(--i) * 28ms); }
+.tile__face { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 22px; background: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -3px 0 rgba(30, 29, 43, .08), 0 4px 0 -1px #DCD8E6, 0 5px 0 -1px rgba(30, 29, 43, .14), 6px 14px 18px -8px rgba(30, 29, 43, .3);
+  transition: translate .35s var(--ease); }
+.tile__mark { display: grid; place-items: center; width: 44%; height: 44%; }
+.tile__mark svg { width: 100%; height: 100%; }
+.tile--figma .tile__mark { width: 30%; height: 46%; }
+.tile--dark .tile__face { background: linear-gradient(160deg, #222 0%, #050505 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 4px 0 -1px #000, 6px 14px 18px -8px rgba(30, 29, 43, .4); }
+.tile--ink .tile__face { background: linear-gradient(160deg, #34324A, #1E1D2B); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 4px 0 -1px #121119, 6px 14px 18px -8px rgba(30, 29, 43, .4); }
+.tile--cream .tile__face { background: linear-gradient(160deg, #FBF7EF, #F0E9DA); }
+.tile--aistudio .tile__mark { width: 36%; height: 36%; margin-top: -10px; }
+.tile__cap { position: absolute; bottom: 12px; font-size: 9px; letter-spacing: .02em; color: var(--ink-2); }
+.tile--ink .tile__cap { color: #B9B6CC; top: 10px; bottom: auto; }
+.tile--code .tile__mark { margin-top: 10px; width: 38%; height: 38%; }
+.tile__name { position: absolute; left: 50%; top: calc(100% + 12px); translate: -50% 4px; white-space: nowrap; font: 500 12px/1 var(--sans); color: var(--ink-2); background: var(--surface); padding: 5px 8px; border-radius: 6px; box-shadow: 0 6px 14px -8px rgba(30,29,43,.35); opacity: 0; transition: opacity .25s var(--ease), translate .25s var(--ease); pointer-events: none; }
+.obj-note--tools { left: 98%; top: 30%; rotate: 6deg; }
+.tools.is-fanned .tile, .tools:hover .tile { --tx: calc(var(--d) * 86px); --ty: calc(var(--d) * var(--d) * 5px - 44px); --tr: calc(var(--d) * 6deg); z-index: 12; }
+.tools.is-fanned .tile__name, .tools:hover .tile__name { opacity: 1; translate: -50% 0; }
+.tile__word { font: 800 30px/1 var(--display); letter-spacing: -.04em; color: #fff; }
+.tile--antigravity .tile__mark { margin-top: -10px; }
+@media (hover: hover) {
+  .tools:hover .tools__stack { filter: var(--shadow-lift); }
+  .tools.is-fanned .tile:hover, .tools:hover .tile:hover { z-index: 20; }
+  .tools:hover .tile:hover .tile__face { translate: 0 -14px; }
+  .tools:hover .tile:hover .tile__name { opacity: 1; translate: -50% 0; }
+}
+/* mouse: once fanned, the hit area shrinks to a strip so each tile takes its own hover.
+   touch: it stays full-size, so a second tap anywhere on the stack folds it back. */
+@media (hover: hover) { .tools.is-fanned .tools__hit, .tools:hover .tools__hit { inset: auto; left: -10px; right: -10px; bottom: -24px; height: 24px; } }
+.tools.is-fanned .tile__name { opacity: 1; translate: -50% 0; }
+.tools.is-fanned .tile:nth-child(even) .tile__name, .tools:hover .tile:nth-child(even) .tile__name { top: auto; bottom: calc(100% + 12px); }
+
+/* small details */
+.tape-strip { display: block; width: 110px; height: 28px; background: repeating-linear-gradient(-45deg, rgba(255,255,255,.28) 0 6px, transparent 6px 12px), rgba(245, 227, 160, .72);
+  clip-path: polygon(0 6%, 4% 0, 8% 7%, 12% 0, 100% 3%, 97% 50%, 100% 97%, 10% 100%, 6% 93%, 2% 100%, 0 52%); }
+.spark { width: 34px; height: 34px; }
+@keyframes twinkle { 0%, 100% { scale: 1; rotate: 0deg; } 50% { scale: .82; rotate: 20deg; } }
+.postage { display: block; width: 74px; padding: 6px; background: #fff;
+  /* solid centre + perforated edge only */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 2.6px, #0000 96%, #000) -4px -4px / 8px 8px;
+          mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 2.6px, #0000 96%, #000) -4px -4px / 8px 8px; }
+.postage__inner { display: grid; gap: 4px; padding: 6px; background: var(--lav-50); border: 1px solid var(--lav-200); }
+.postage__inner svg { width: 100%; height: auto; }
+.postage__inner .mono { font-size: 7px; letter-spacing: .08em; color: var(--peri-ink); text-transform: uppercase; }
+
+/* =============================================================
+   Layout tables
+   ============================================================= */
+/* desktop (≥ 1101px, or any landscape) — reference 1440×900.
+   The statement owns the middle (≈ 20–80% × 16–82%); objects frame it from the edges, a few tucked
+   partly behind it (lower z) but never across the words. Left: plane, passport, Rio, the lighter on his paw.
+   Right: tea, the lamp against the edge, the sign in front of its base, the tools low (they pop up and out). */
+.hero { --top-row: calc(74px + var(--k) * 96px); }
+.ho--flight   { --x: 12%;  --y: var(--top-row); --s: .68; --r: -4deg; --z: 7; }
+.ho--passport { --x: 9.5%; --y: 57%; --s: .55; --r: -9deg; --z: 4; }
+.ho--rio      { --x: 9%;   --y: 80%; --s: .72; --r: 3deg;  --z: 6; }
+.ho--lighter  { --x: 21%;  --y: 90%; --s: .74; --r: 16deg; --z: 7; }
+.ho--tea      { --x: 89%;  --y: calc(var(--top-row) - 8px); --s: .64; --r: -5deg; --z: 5; }
+.ho--lamp     { --x: 92%;  --y: 42%; --s: .96; --r: 0deg;  --z: 3; }
+.ho--sign     { --x: 89%;  --y: 66%; --s: .74; --r: -4deg; --z: 4; }
+.ho--tools    { --x: 77%;  --y: 90%; --s: .78; --r: 3deg;  --z: 8; }
+.ho--tape     { --x: 64%;  --y: 13%; --s: .9;  --r: 6deg;  --z: 2; }
+.ho--spark    { --x: 29%;  --y: 55%; --s: .9;  --r: 0deg;  --z: 3; }
+.ho--postage  { --x: 70%;  --y: 62%; --s: .8;  --r: 9deg;  --z: 3; }
+.hero { --lamp-x: 92%; --lamp-y: 36%; }
+
+/* tablet portrait — the statement takes the middle band; objects sit above and below it only */
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+  .intro { --intro-y: 50%; }
+  .ho--rio      { --x: 16%; --y: 19%; --s: .56; }
+  .ho--flight   { --x: 56%; --y: 16%; --s: .6; }
+  .ho--tea      { --x: 86%; --y: 19%; --s: .52; }
+  .ho--passport { --x: 20%; --y: 85%; --s: .74; }
+  .ho--tools    { --x: 50%; --y: 92%; --s: .6; }
+  .ho--lighter  { --x: 33%; --y: 25%; --s: .5; --r: 14deg; }
+  .ho--lamp     { --x: 93%; --y: 68%; --s: .56; }
+  .ho--sign     { --x: 76%; --y: 87%; --s: .6; }
+  .ho--spark    { --x: 70%; --y: 38%; }
+  .ho--postage  { --x: 10%; --y: 68%; }
+  .hero { --lamp-x: 93%; --lamp-y: 64%; }
+}
+
+/* mobile — objects gather above and below the centred introduction, never over it */
+@media (max-width: 760px) {
+  /* one screen: the introduction keeps its natural height, the two object zones share what's left */
+  .hero { height: 100vh; height: 100svh; min-height: 600px; padding-top: 72px; display: flex; flex-direction: column; }
+    .intro { position: relative; left: auto; top: auto; translate: none; width: auto; padding: 0 20px; }
+  .intro__title { font-size: clamp(46px, min(15vw, 7.6svh), 76px); }
+  .intro__line-sub { font-size: 19px; }
+  .intro__support { font-size: 15px; }
+  .oc { position: relative; inset: auto; }
+  .oc--above, .oc--below { flex: 1 1 0; min-height: 0; height: auto; }
+  .oc--below { margin-top: 1vh; }
+  /* every object comes along on phones, smaller: Rio, the lighter, the plane and the tea above the name;
+     the passport, the tool cards, the sign and the lamp below it (decision 0031, was 0006) */
+  .ho--tape, .ho--spark, .ho--postage { display: none; }
+  .ho--rio      { --x: 17%; --y: 52%; --s: .46; --r: -4deg; }
+  .ho--lighter  { --x: 37%; --y: 78%; --s: .44; --r: 14deg; }
+  .ho--flight   { --x: 62%; --y: 34%; --s: .4; }
+  .ho--tea      { --x: 88%; --y: 56%; --s: .36; --r: 4deg; }
+  .ho--passport { --x: 21%; --y: 46%; --s: .68; }
+  .ho--tools    { --x: 50%; --y: 70%; --s: .4; }
+  .ho--sign     { --x: 72%; --y: 40%; --s: .44; }
+  .ho--lamp     { --x: 92%; --y: 60%; --s: .4; }
+  .hero { --lamp-x: 92%; --lamp-y: 80%; }
+  .scroll-cue { position: relative; z-index: 9; left: auto; bottom: auto; translate: none; align-self: center; margin: 0 0 28px; opacity: 1 !important; }
+  .tidy { display: none; }
+  .obj-note { font-size: 20px; }
+  .obj-note--rio { left: 60%; top: 2%; }
+}
+
+/* =============================================================
+   Reduced motion: no drifting, floating or swinging; state changes stay.
+   ============================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .flight__float, .spark, .scroll-cue__arrow svg, .lighter__flame, .lighter.is-open .lighter__sparks { animation: none; }
+  .rio:hover .rio__tag, .rio:hover .rio__ear--l, .rio:hover .rio__ear--r, .rio.is-poked > svg, .rio.is-poked .rio__tag,
+  .tea:hover .tea__ice, .tea:hover .tea__liquid, .tea.is-stir-a .tea__ice, .tea.is-stir-b .tea__ice,
+  .sign:hover .sign__body, .lamp:hover .lamp__cord, .flight:hover .ltag { animation: none !important; }
+  .obj-btn > svg, .sign__body, .flight__plane, .tile, .tile__face, .lighter__lid { transition-duration: .01s; }
+}
+
+/* idle loops pause while the hero is off screen (HeroSection sets .is-away) */
+.hero.is-away *, .hero.is-away *::before, .hero.is-away *::after { animation-play-state: paused !important; }
+
+/* =============================================================
+   Choreography + ambient life (see HeroSection, ObjectCanvas, useIdle)
+   ============================================================= */
+/* phase 1: the grid settles in with the nav and the heading */
+/* phase 3: small labels arrive after the objects have landed */
+.lamp__state, .ltag__note { transition: opacity .6s var(--ease); }
+.hero:not(.is-settled) .lamp__state, .hero:not(.is-settled) .ltag__note { opacity: 0; }
+/* the pointer light lives under the objects and the text */
+.hero__trail { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; will-change: transform; contain: strict; }
+.ho__idle { display: block; }
+.lighter:not(.is-open) .lighter__flame { animation-play-state: paused; }
+
+/* phase 4: one object at a time, each with its own small motion */
+.ho--rio[data-idle] .rio__ear--l { animation: ear-l .9s var(--ease) .1s both; }
+.ho--rio[data-idle] .rio__ear--r { animation: ear-r .9s var(--ease) .35s both; }
+.ho--rio[data-idle] .rio__eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: blink .28s ease-in-out 1.2s; }
+.ho--rio[data-idle] .rio__tag { animation: tag-swing 1.6s var(--ease) .2s both; }
+@keyframes blink { 0%, 100% { scale: 1 1; } 50% { scale: 1 .1; } }
+.ho--tea[data-idle] .tea__ice { animation: ice-bob 2.4s ease-in-out 1; }
+.ho--tea[data-idle] .tea__liquid { animation: slosh 2.4s ease-in-out 1; }
+.ho--flight[data-idle] .flight__float { animation: drift 3.4s ease-in-out 1; }
+@keyframes drift { 0%, 100% { translate: 0 0; rotate: 0deg; } 40% { translate: 6px -9px; rotate: 2.5deg; } 70% { translate: 2px -4px; rotate: 1deg; } }
+.ho--passport[data-idle] .ho__idle { animation: paper-lift 1.5s var(--ease) 1; transform-origin: 30% 90%; }
+@keyframes paper-lift { 0%, 100% { rotate: 0deg; translate: 0 0; } 35% { rotate: -1.6deg; translate: 0 -4px; } }
+.ho--tools[data-idle] .tile__face { animation: tile-nudge 1.1s var(--ease) calc(var(--i) * 110ms) 1 both; }
+@keyframes tile-nudge { 0%, 100% { translate: 0 0; } 40% { translate: 0 -7px; } }
+.ho--sign[data-idle] .sign__body { animation: sign-sway 2.2s ease-in-out 1; }
+@keyframes sign-sway { 0%, 100% { transform: rotateY(-16deg) rotateX(4deg) rotateZ(0); } 35% { transform: rotateY(-12deg) rotateX(4deg) rotateZ(1.2deg); } 70% { transform: rotateY(-17deg) rotateX(4deg) rotateZ(-.5deg); } }
+.ho--lighter[data-idle] .ho__idle { animation: paper-lift 1.3s var(--ease) 1; transform-origin: 50% 100%; }
+.ho--lamp[data-idle] .lamp__cord { animation: cord 1.6s var(--ease) 1; }
+/* when the lamp is on, its light breathes for a moment instead */
+.hero[data-idle="lamp"].is-lamp-on .hero__glow { animation: glow-breathe 1.9s ease-in-out 1; }
+@keyframes glow-breathe { 0%, 100% { opacity: 1; } 30% { opacity: .82; } 55% { opacity: 1; } 72% { opacity: .9; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ho[data-idle] *, .ho[data-idle] .ho__idle { animation: none !important; }
+}
+
+/* Rio says hello (click) */
+.rio__bubble { position: absolute; left: 62%; top: -2%; z-index: 4; max-width: 190px; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: var(--surface);
+  font: 500 15px/1.35 var(--sans); color: var(--ink); box-shadow: 0 1px 2px rgba(30,29,43,.08), 0 14px 28px -14px rgba(30,29,43,.35);
+  opacity: 0; translate: -6px 8px; scale: .9; transform-origin: 0 100%; pointer-events: none; white-space: normal;
+  transition: opacity .2s var(--ease), translate .35s var(--ease), scale .35s var(--ease); }
+.rio.is-poked .rio__bubble { opacity: 1; translate: 0 0; scale: 1; }
+.rio.is-poked .obj-note--rio { opacity: 0; }
+.rio__bubble:empty { display: none; }
+/* tool cards: once fanned, each explains itself */
+.tile__btn { position: absolute; inset: 0; z-index: 2; border: 0; padding: 0; background: none; border-radius: 22px; cursor: pointer; }
+@media (hover: hover) { .tools:not(.is-fanned):not(:hover) .tile__btn { pointer-events: none; } }
+@media (hover: none) { .tools:not(.is-fanned) .tile__btn { pointer-events: none; } }
+.tile__btn:focus-visible { outline: 2px solid var(--peri-ink); outline-offset: 3px; }
+.tile.is-picked { z-index: 25; }
+.tile.is-picked .tile__face { translate: 0 -14px; }
+.tools__about { position: absolute; left: 50%; top: calc(100% + 34px); translate: -50% 0; width: max-content; max-width: 260px; padding: 8px 12px; border-radius: 12px;
+  background: var(--ink); color: var(--bg); font: 400 13px/1.35 var(--sans); text-align: center; pointer-events: none; z-index: 30; }
+.tools__about b { display: block; font-weight: 600; }
+.tools__about:empty { display: none; }
+.tools.is-fanned .tools__hit { inset: auto; left: -10px; right: -10px; bottom: -24px; height: 24px; }
+.intro__title { -webkit-mask-size: 6px 6px; mask-size: 6px 6px; -webkit-mask-repeat: repeat; mask-repeat: repeat; -webkit-mask-position: center; mask-position: center; }
+
+/* =============================================================
+   The introduction (HeroIntroduction) — Shailja first, and all of it playable (decisions 0030, 0034)
+   ============================================================= */
+.intro { width: min(calc(var(--k) * 980px), 94vw); text-align: center; }
+.intro__inner { position: relative; display: grid; justify-items: center; }
+.sig__hello { margin: 0 0 calc(var(--k) * -6px); font-size: max(24px, calc(var(--k) * 34px)); color: var(--peri-ink); rotate: -4deg; translate: calc(var(--k) * -280px) 0; }
+
+/* the signature */
+.sig { margin: 0; font-weight: 400; line-height: 1; }
+.sig__lean { display: inline-block; }
+.sig__name { display: inline-block; padding: .12em .22em .2em .1em; font: 400 max(80px, calc(var(--k) * 158px))/.9 "Sacramento", var(--hand); letter-spacing: 0; color: var(--ink); white-space: nowrap;
+  pointer-events: auto; cursor: pointer; }
+.sig__ink, .sig__w { display: inline-block; }
+.sig__l { display: inline-block; transition: translate .5s cubic-bezier(.2, .9, .3, 1.25), rotate .5s cubic-bezier(.2, .9, .3, 1.25), color .3s var(--ease); }
+@media (hover: hover) { .sig__name:hover .sig__l { color: color-mix(in srgb, var(--ink) 88%, var(--peri-ink)); } }
+
+/* the annotations: handwriting + a drawn arrow. The arrow draws in once; hovering a note wiggles it. */
+.note-a { position: absolute; z-index: 6; display: inline-flex; align-items: flex-start; gap: 2px; margin: 0; padding: 4px; border: 0; background: none; color: var(--peri-ink);
+  pointer-events: auto; opacity: 0; translate: 0 6px; transition: opacity .6s var(--ease), translate .6s var(--ease); font: inherit; text-align: left; }
+button.note-a { cursor: pointer; }
+.note-a.is-in { opacity: 1; translate: 0 0; }
+.note-a__t { font-size: max(19px, calc(var(--k) * 24px)); line-height: 1; white-space: nowrap; rotate: var(--tr, -3deg); transition: rotate .4s var(--ease); }
+.note-a__arrow { width: calc(var(--k) * 64px); min-width: 46px; height: auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.note-a__arrow path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .9s var(--ease) .25s; }
+.note-a.is-in .note-a__arrow path { stroke-dashoffset: 0; }
+@media (hover: hover) { .note-a:hover .note-a__arrow { animation: arrow-wiggle .6s var(--ease); } .note-a:hover .note-a__t { rotate: calc(var(--tr, -3deg) * -1); } }
+.note-a:focus-visible { outline: 2px dashed var(--peri-ink); outline-offset: 2px; border-radius: 8px; }
+@keyframes arrow-wiggle { 0%, 100% { rotate: 0deg; } 30% { rotate: -8deg; } 65% { rotate: 5deg; } }
+/* placement, around the centred block (offsets scale with --k, the hero's size factor) */
+.note-a--sign { left: calc(var(--k) * -6px); top: calc(var(--k) * 222px); --tr: -4deg; }             /* left of the tags, arrow up to "Shailja" */
+.note-a--sign .note-a__arrow { translate: 0 -40px; }
+.note-a--vibe { left: calc(50% + var(--k) * 230px); top: 50%; translate: 0 -50%; flex-direction: row; align-items: center; --tr: 4deg; }  /* right of the terminal, pointing back at it */
+.note-a--vibe.is-in { translate: 0 -50%; }
+.note-a--vibe .note-a__arrow { order: -1; width: calc(var(--k) * 44px); min-width: 34px; translate: 0 6px; }
+.note-a--vibe .note-a__t { padding-top: 0; max-width: 9em; white-space: normal; line-height: 1.05; }
+.note-a--tangle { left: calc(var(--k) * 60px); top: calc(var(--k) * 352px); --tr: -2deg; }            /* left of the statement, arrow to "complex" */
+.note-a--tangle .note-a__arrow { translate: 0 -10px; }
+.note-a--tangle.is-done { opacity: 0; translate: 0 6px; }
+.sig__sp { display: inline-block; width: .3em; }
+
+/* the tags: two simple pills either side of the "&" (decision 0036) */
+.tags { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: calc(var(--k) * 14px); width: 100%; margin: calc(var(--k) * 20px) 0 0; pointer-events: none; }
+.tags__slot--l { justify-self: end; } .tags__slot--r { justify-self: start; }
+.tags__slot { display: inline-block; pointer-events: auto; }
+.tags__amp { font: italic 400 max(22px, calc(var(--k) * 30px))/1 var(--display); color: var(--peri-ink); }
+.tag-p { display: inline-flex; align-items: center; height: max(40px, calc(var(--k) * 50px)); padding: 0 max(18px, calc(var(--k) * 24px)); border-radius: 999px; cursor: default;
+  font: 500 max(15px, calc(var(--k) * 19px))/1 var(--sans); letter-spacing: -.005em; white-space: nowrap; rotate: 0deg;
+  transition: scale .45s cubic-bezier(.3, 1.6, .5, 1), rotate .45s cubic-bezier(.3, 1.6, .5, 1), translate .45s cubic-bezier(.3, 1.6, .5, 1), box-shadow .3s var(--ease), background-color .3s var(--ease); }
+.tag-p--line { border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent); background: var(--surface); color: var(--ink); }
+.tag-p--ink { border: 1.5px solid var(--ink); background: var(--ink); color: var(--bg); }
+.tag-p:hover, .tag-p:focus-visible { scale: 1.1; rotate: var(--tilt); translate: 0 -3px; box-shadow: 0 14px 26px -14px rgba(30, 29, 43, .45); outline: none; }
+.tag-p--line:hover, .tag-p--line:focus-visible { border-color: var(--peri-ink); color: var(--peri-ink); }
+
+/* the statement: tangled words that straighten out, and a scribbled circle */
+.sig__statement { position: relative; max-width: 34ch; margin: max(22px, calc(var(--k) * 32px)) 0 0; font: 400 max(17px, calc(var(--k) * 25px))/1.45 var(--sans); color: var(--ink-2); text-wrap: balance; }
+.tangle { display: inline-block; pointer-events: auto; cursor: pointer; color: var(--ink); border-radius: 6px; }
+.tangle__l { display: inline-block; rotate: var(--r); translate: 0 var(--y); transition: rotate .55s cubic-bezier(.2, .9, .3, 1.3) var(--d), translate .55s cubic-bezier(.2, .9, .3, 1.3) var(--d); }
+.tangle.is-tidy .tangle__l { rotate: 0deg; translate: 0 0; }
+.tangle:focus-visible { outline: 2px dashed var(--peri-ink); outline-offset: 4px; }
+.circled { position: relative; display: inline-block; pointer-events: auto; }
+.circled em { position: relative; z-index: 1; font: italic 500 1.08em/1 var(--display); color: var(--ink); }
+.circled__ring { position: absolute; left: -16%; top: -38%; width: 132%; height: 176%; overflow: visible; fill: none; stroke: var(--peri-ink); stroke-width: 2.2; stroke-linecap: round; opacity: .85; }
+.circled__ring path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.circled.is-in .circled__ring path { animation: scribble 1s var(--ease) forwards; }
+@keyframes scribble { to { stroke-dashoffset: 0; } }
+
+@media (max-width: 760px) {
+  .intro { width: auto; }
+  .sig__hello { translate: -22vw 0; font-size: 22px; }
+  .sig__name { font-size: clamp(72px, 24.5vw, 112px); line-height: .78; white-space: normal; padding-inline: .06em .14em; }
+  .sig__w { display: block; }
+  .sig__w + .sig__w { padding-left: .5em; }
+  .sig__sp { display: none; }
+  .tags { gap: 8px; margin-top: 14px; }
+  .tags__amp { font-size: 20px; }
+  .tag-p { height: 38px; padding: 0 15px; font-size: 15px; }
+  .sig__statement { font-size: 17px; margin-top: 18px; }
+  /* phones keep one note: the invitation to re-sign, tucked under the name */
+  .note-a--vibe, .note-a--tangle { display: none; }
+  .note-a--sign { left: auto; right: 4px; top: -6px; flex-direction: column; align-items: flex-end; }
+  .note-a--sign .note-a__t { font-size: 19px; }
+  .note-a--sign .note-a__arrow { translate: -40px -4px; width: 44px; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sig__l, .tangle__l, .tag-p, .note-a, .note-a__t, .obj-btn, .sw__i { transition: none; }
+  .note-a__arrow path { stroke-dashoffset: 0; transition: none; }
+  .circled__ring path { stroke-dashoffset: 0; animation: none !important; }
+  .note-a:hover .note-a__arrow { animation: none; }
+}
+/* the "my toolkit" note steps aside once the stack has popped out */
+.tools.is-fanned .obj-note--tools, .tools:hover .obj-note--tools { opacity: 0 !important; }
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) { .ho--tools { --x: 50%; --y: 79%; } }
+/* tablets: the name fills the width, so the notes move to where there is room — the re-sign note beside
+   "hello, I'm", the tool note under the terminal, the untangle hint under the statement */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .note-a--sign { left: auto; right: 2%; top: -10px; flex-direction: column; align-items: flex-end; }
+  .note-a--sign .note-a__arrow { translate: -60px -4px; }
+  .note-a--vibe { left: auto; right: -4%; top: auto; bottom: calc(100% + 4px); flex-direction: row-reverse; }
+  .note-a--vibe .note-a__arrow { scale: 1 -1; translate: 0 26px; }
+  .note-a--vibe .note-a__t { padding-top: 0; }
+  .note-a--tangle { left: 50%; top: auto; bottom: -64px; translate: -50% 0; }
+  .note-a--tangle.is-in { translate: -50% 0; }
+}
+/* mid-width desktops: the tool note wraps onto two lines so it stops short of the lamp */
+@media (min-width: 1101px) and (max-width: 1380px) {
+  .note-a--vibe { left: calc(50% + var(--k) * 222px); }
+  .note-a--vibe .note-a__t { max-width: 6.2em; }
+}
+
+/* =============================================================
+   Pop on hover (decision 0036) — every object in the hero and every playable bit of the text
+   grows with a little overshoot. `scale` is its own property, so it stacks on each object's own lift/tilt.
+   ============================================================= */
+.obj-btn, .tangle, .circled, .note-a { transition: scale .45s cubic-bezier(.3, 1.6, .5, 1), opacity .6s var(--ease), translate .6s var(--ease); }
+@media (hover: hover) {
+  .ho .obj-btn:hover, .ho .obj-btn:focus-visible { scale: 1.08; }
+  .tangle:hover, .circled:hover { scale: 1.06; }
+  .note-a:hover { scale: 1.08; }
+}
+.ho:has(.obj-btn:hover) { z-index: 20; }   /* the popped object comes in front of its neighbours */
+.tools:hover { scale: 1.04; transition: scale .45s cubic-bezier(.3, 1.6, .5, 1); }
+
+/* the statement's words rise out of their own lines */
+.sw { display: inline-block; overflow: clip; padding: .08em .02em .14em; margin: -.08em -.02em -.14em; vertical-align: top; }
+.sw__i { display: inline-block; }
+.sw--open { overflow: visible; }   /* the circled word fades in, so its scribble can reach past the line */
+
+/* the annotations write themselves in, one after another: the words appear left to right like a pen, then the arrow is drawn */
+.note-a { transition-delay: var(--nd, 0s); }
+.note-a__t { clip-path: inset(-20% 100% -30% 0); transition: clip-path 1s cubic-bezier(.45, .05, .3, 1) var(--nd, 0s), rotate .4s var(--ease); }
+.note-a.is-in .note-a__t { clip-path: inset(-20% -6% -30% 0); }
+.note-a__arrow path { transition: stroke-dashoffset .8s var(--ease) calc(var(--nd, 0s) + .8s); }
+.note-a--sign { --nd: 0s; } .note-a--vibe { --nd: .7s; } .note-a--tangle { --nd: 1.4s; }
+@media (prefers-reduced-motion: reduce) {
+  .note-a__t { clip-path: none; transition: none; }
+  .ho .obj-btn:hover, .tangle:hover, .circled:hover, .note-a:hover, .tools:hover { scale: 1; }
+}
+
+/* =============================================================
+   The lamp's light, the breeze, the chime and the mug (decision 0038)
+   ============================================================= */
+/* one light for the whole room: a warm pool around the lamp with a long, soft falloff, plus an even
+   golden temperature everywhere — including the scroll cue. It reaches 40vh past the hero and fades
+   out there through a mask, so there is no edge. Opacity is the only thing that changes. */
+.hero__warmth { position: absolute; left: 0; right: 0; top: 0; bottom: -40vh; pointer-events: none; opacity: 0; transition: opacity 1.4s var(--ease);
+  background:
+    radial-gradient(120% 95% at var(--lamp-x) var(--lamp-y), rgba(255, 196, 118, .34) 0%, rgba(255, 190, 112, .18) 32%, rgba(250, 184, 108, .09) 62%, rgba(245, 180, 105, 0) 92%),
+    linear-gradient(180deg, rgba(246, 186, 112, .10), rgba(240, 176, 100, .10));
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 52vh), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 52vh), transparent 100%); }
+.hero.is-lamp-on .hero__warmth { opacity: 1; }
+:root[data-theme="night"] .hero__warmth { background:
+    radial-gradient(120% 95% at var(--lamp-x) var(--lamp-y), rgba(255, 176, 92, .22) 0%, rgba(255, 170, 90, .1) 34%, rgba(255, 160, 80, .04) 64%, transparent 92%),
+    linear-gradient(180deg, rgba(255, 170, 90, .05), rgba(255, 170, 90, .05)); }
+/* the text stays crisp: the pool is gentlest in the middle of the room */
+.hero.is-lamp-on .intro { text-shadow: 0 0 24px color-mix(in srgb, var(--bg) 60%, transparent); }
+
+/* leaves: drawn behind the objects and the introduction, so they never cover them */
+.breeze { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; perspective: 600px; }
+.breeze { perspective: none; }
+/* small illustrated leaves: a soft contact shadow, slightly translucent, the nearer ones a touch more solid */
+.leaf { position: absolute; left: 0; top: 0; overflow: visible; will-change: transform, opacity; transform-origin: 30% 50%;
+  filter: drop-shadow(0 3px 2px rgba(70, 60, 30, .14)); }
+.leaf path:nth-child(3) { opacity: var(--leaf-o, .85); }
+
+/* the wind chime hangs from the top edge, between the name and the tea */
+.chime { position: absolute; z-index: 4; left: 66%; top: 78px; --thread: 78px; width: calc(var(--k) * 74px); padding: 0; margin: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: scale .45s cubic-bezier(.3, 1.6, .5, 1), filter .3s var(--ease); filter: drop-shadow(2px 6px 6px rgba(30, 29, 43, .14)); transform-origin: 50% 0; }
+.chime svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* it hangs below the floating nav; its thread runs on up (behind the nav) to the top edge */
+.chime::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 1px; height: var(--thread, 78px); background: #6E655A; opacity: .7; }
+.chime [data-swing] { will-change: rotate; }
+@media (hover: hover) { .chime:hover { scale: 1.06; filter: drop-shadow(2px 8px 10px rgba(30, 29, 43, .2)) brightness(1.04); } }
+.chime:focus-visible { outline: 2px solid var(--peri-ink); outline-offset: 4px; border-radius: 10px; }
+.hero:not(.is-ready) .chime { opacity: 0; }
+.chime { transition: opacity 1s var(--ease) 2.2s, scale .45s cubic-bezier(.3, 1.6, .5, 1), filter .3s var(--ease); }
+
+/* the mug */
+.mug__svg { width: 160px; height: auto; }
+.mug__tag { font: 700 3.3px/1 var(--mono); letter-spacing: .03em; fill: #59683A; }
+@media (hover: hover) { .mug:hover > svg { filter: var(--shadow-lift); translate: 0 -6px; rotate: -2deg; } }
+/* steam: off with the lamp; with it, three wisps rise and lean with the breeze */
+.mug__steam { opacity: 0; transition: opacity 1.2s var(--ease); }
+.hero.is-lamp-on .mug__steam { opacity: .7; }
+.steam { stroke-dasharray: 60; stroke-dashoffset: 60; opacity: 0; }
+.hero.is-lamp-on .steam { animation: steam 4.2s ease-in-out infinite; }
+.hero.is-lamp-on .steam--2 { animation-delay: 1.4s; } .hero.is-lamp-on .steam--3 { animation-delay: 2.6s; }
+@keyframes steam { 0% { stroke-dashoffset: 60; opacity: 0; translate: 0 6px; } 30% { opacity: .9; } 70% { opacity: .5; } 100% { stroke-dashoffset: -60; opacity: 0; translate: 9px -14px; } }
+
+/* layout: the mug sits in open space on every screen */
+.ho--mug { --x: 33%; --y: 85%; --s: .82; --r: -3deg; --z: 6; }
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+  .ho--mug { --x: 71%; --y: 26%; --s: .62; }
+  .chime { left: 40%; width: 58px; }
+}
+@media (max-width: 760px) {
+  .ho--mug { --x: 47%; --y: 22%; --s: .52; }
+  .chime { left: auto; right: 14px; top: 70px; --thread: 70px; width: 38px; }
+  }
+@media (prefers-reduced-motion: reduce) {
+  .hero.is-lamp-on .steam { animation: none; stroke-dashoffset: 0; opacity: .5; }
+  .chime { transition: opacity .3s; }
+}
+/* tablets: the tool note has no room beside the terminal — it goes, as on phones */
+@media (min-width: 761px) and (max-width: 1100px) { .note-a--vibe { display: none; } }
+
+/* =============================================================
+   Hints on demand (decision 0039): every annotation is hidden until its thing is hovered, focused or tapped.
+   They never take the pointer. Showing: the words write in (clip) and the arrow draws (dash); hiding: a quick
+   fade, after a short hold set in JS so moving across a gap doesn't flicker.
+   ============================================================= */
+.note-a, button.note-a { pointer-events: none !important; cursor: default; }
+.note-a { --nd: 0s !important; opacity: 0; translate: 0 4px; transition: opacity .22s var(--ease), translate .3s var(--ease); }
+.note-a.is-in { opacity: 1; translate: 0 0; transition: opacity .3s var(--ease), translate .4s var(--ease); }
+.note-a__t { transition: clip-path .55s cubic-bezier(.45, .05, .3, 1), rotate .4s var(--ease); clip-path: inset(-20% 100% -30% 0); }
+.note-a.is-in .note-a__t { clip-path: inset(-20% -6% -30% 0); }
+.note-a__arrow path { transition: stroke-dashoffset .45s var(--ease) .28s; }
+.note-a:not(.is-in) .note-a__arrow path { transition-delay: 0s; transition-duration: .2s; }
+.sig__name:focus-visible { outline: 2px dashed var(--peri-ink); outline-offset: 6px; border-radius: 12px; }
+/* phones and tablets: every hint has a place to appear when its thing is tapped */
+@media (max-width: 1100px) {
+  .note-a--vibe { display: inline-flex !important; left: auto; right: 0; top: auto; bottom: calc(100% + 6px); flex-direction: row-reverse; translate: 0 4px; }
+  .note-a--vibe.is-in { translate: 0 0; }
+  .note-a--vibe .note-a__arrow { scale: 1 -1; translate: 0 18px; width: 40px; min-width: 0; }
+  .note-a--vibe .note-a__t { max-width: none; white-space: nowrap; }
+  .note-a--tangle { display: inline-flex !important; left: 50%; top: auto; bottom: -46px; translate: -50% 4px; }
+  .note-a--tangle.is-in { translate: -50% 0; }
+}
+@media (max-width: 760px) {
+  .note-a--tangle { bottom: -38px; }
+  .note-a--tangle .note-a__t, .note-a--vibe .note-a__t { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .note-a__t { clip-path: none !important; } .note-a__arrow path { stroke-dashoffset: 0 !important; } }
+
+/* the signature on hover (decision 0042): it lifts and tilts as one piece and the ink deepens a little —
+   the joined script is never pulled apart */
+.sig__l { transition: none; }
+.sig__ink { display: inline-block; transition: translate .5s cubic-bezier(.3, 1.4, .5, 1), rotate .5s cubic-bezier(.3, 1.4, .5, 1), color .4s var(--ease); }
+@media (hover: hover) {
+  .sig__name:hover .sig__l { color: inherit; }
+  .sig__name:hover .sig__ink { translate: 0 -4px; rotate: -1deg; color: color-mix(in srgb, var(--ink) 92%, var(--peri-ink)); }
+}
+@media (prefers-reduced-motion: reduce) { .sig__ink { transition: color .3s; } .sig__name:hover .sig__ink { translate: none; rotate: none; } }
+
+/* =============================================================
+   Interactions live on the content itself — no hints (decision 0043)
+   ============================================================= */
+.note-a { display: none !important; }
+
+/* the name: hover draws a pen flourish beneath it */
+.sig__name { position: relative; }
+.sig__flourish { position: absolute; left: 6%; right: 4%; bottom: -.02em; width: 90%; height: .24em; overflow: visible; pointer-events: none;
+  fill: none; stroke: var(--peri-ink); stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .85; }
+.sig__flourish path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .35s var(--ease); }
+@media (hover: hover) { .sig__name:hover .sig__flourish path { stroke-dashoffset: 0; transition: stroke-dashoffset .9s cubic-bezier(.45, .05, .3, 1) .08s; } }
+.sig__name:focus-visible .sig__flourish path { stroke-dashoffset: 0; transition-duration: .9s; }
+.sig__name:focus-visible { outline: none; }
+
+/* the two roles */
+.tag-p { position: relative; gap: 0; cursor: default; }
+.tag-p--design { border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent); background: var(--surface); color: var(--ink); }
+.tag-p--code { border: 1.5px solid var(--ink); background: var(--ink); color: var(--bg); }
+.tag-p:hover, .tag-p:focus-visible { scale: 1.06; rotate: 0deg; translate: 0 -2px; }
+/* Product Designer: selected like a frame in a design tool */
+.tag-p__h { position: absolute; width: 7px; height: 7px; background: #fff; border: 1.5px solid #4D8DF6; opacity: 0; scale: .3; transition: opacity .25s var(--ease), scale .35s cubic-bezier(.3, 1.6, .5, 1); }
+.tag-p__h--tl { left: -4px; top: -4px; } .tag-p__h--tr { right: -4px; top: -4px; } .tag-p__h--bl { left: -4px; bottom: -4px; } .tag-p__h--br { right: -4px; bottom: -4px; }
+.tag-p--design:hover, .tag-p--design:focus-visible { border-color: #4D8DF6; border-radius: 4px; color: var(--ink); }
+.tag-p--design { transition: scale .45s cubic-bezier(.3, 1.6, .5, 1), translate .45s cubic-bezier(.3, 1.6, .5, 1), border-radius .35s var(--ease), border-color .25s var(--ease), box-shadow .3s var(--ease); }
+.tag-p--design:hover .tag-p__h, .tag-p--design:focus-visible .tag-p__h { opacity: 1; scale: 1; }
+/* Vibe Coder: turns into code */
+.tag-p__b { display: inline-block; max-width: 0; overflow: hidden; opacity: 0; font-family: var(--mono); color: #7EE0A1; white-space: pre;
+  transition: max-width .4s cubic-bezier(.3, 1.3, .5, 1), opacity .25s var(--ease); }
+.tag-p__caret { display: inline-block; width: 0; height: 1em; margin-left: 0; background: #7EE0A1; opacity: 0; transition: width .3s var(--ease), margin .3s var(--ease); }
+.tag-p--code:hover .tag-p__b, .tag-p--code:focus-visible .tag-p__b { max-width: 2.2em; opacity: 1; }
+.tag-p--code:hover .tag-p__caret, .tag-p--code:focus-visible .tag-p__caret { width: .5em; margin-left: .3em; opacity: 1; animation: caret 1.05s steps(1) infinite; }
+.tag-p--code:hover .tag-p__t, .tag-p--code:focus-visible .tag-p__t { font-family: var(--mono); font-size: .92em; letter-spacing: -.02em; }
+@keyframes caret { 50% { opacity: 0; } }
+
+/* words that come apart when touched, then settle */
+.jumble { display: inline-block; position: relative; pointer-events: auto; cursor: default; color: var(--ink); border-radius: 6px; outline: none; }
+.jumble--em { font: italic 500 1.08em/1 var(--display); }
+.jumble__w { display: inline-block; }
+.jumble__l { display: inline-block; }
+.jumble__w.is-going .jumble__l { animation: drift-apart 1.15s cubic-bezier(.3, 1.2, .4, 1) var(--d) both; }
+@keyframes drift-apart {
+  0% { translate: 0 0; rotate: 0deg; }
+  32% { translate: var(--x) var(--y); rotate: var(--r); }
+  58% { translate: calc(var(--x) * -.4) calc(var(--y) * -.35); rotate: calc(var(--r) * -.3); }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+.jumble:focus-visible { outline: 2px dashed var(--peri-ink); outline-offset: 4px; }
+.jumble.circled .circled__ring { position: absolute; left: -16%; top: -38%; width: 132%; height: 176%; overflow: visible; fill: none; stroke: var(--peri-ink); stroke-width: 2.2; stroke-linecap: round; opacity: .85; pointer-events: none; }
+.jumble.circled .circled__ring path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.jumble.circled.is-in .circled__ring path { animation: scribble 1s var(--ease) forwards; }
+
+/* tool cards: once spread, each card lifts and tilts on its own */
+@media (hover: hover) {
+  .tools.is-fanned .tile:hover .tile__face, .tools:hover .tile:hover .tile__face { translate: 0 -16px; rotate: calc(var(--d) * -3deg - 4deg); scale: 1.08; }
+}
+.tile__face { transition: translate .4s cubic-bezier(.3, 1.5, .5, 1), rotate .4s cubic-bezier(.3, 1.5, .5, 1), scale .4s cubic-bezier(.3, 1.5, .5, 1); }
+
+/* passport: hover lifts the cover a little — a peek at the stamps; a click opens it fully and stamps them in */
+@media (hover: hover) { .pp:not(.is-open):hover .pp__cover { transform: rotateY(-38deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .jumble__w.is-going .jumble__l { animation: none; }
+  .sig__flourish path { transition: none !important; }
+  .tag-p__b, .tag-p__caret { transition: none; } .tag-p--code:hover .tag-p__caret { animation: none; }
+  .pp:not(.is-open):hover .pp__cover { transform: none; }
+}
+/* after a click / tap the flourish is drawn under the freshly written name, then lifts away (works without hover) */
+.sig__name.is-signing .sig__flourish path { animation: flourish 2.2s cubic-bezier(.45, .05, .3, 1) .9s both; }
+@keyframes flourish { 0% { stroke-dashoffset: 1; } 45%, 75% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+@media (prefers-reduced-motion: reduce) { .sig__name.is-signing .sig__flourish path { animation: none; } }
+/* the hidden flourish's round cap would leave a dot at rest — keep it invisible until it draws */
+.sig__flourish { opacity: 0; transition: opacity .3s var(--ease) .1s; }
+@media (hover: hover) { .sig__name:hover .sig__flourish { opacity: .85; transition-delay: 0s; } }
+.sig__name:focus-visible .sig__flourish, .sig__name.is-signing .sig__flourish { opacity: .85; }
+
+/* =============================================================
+   Alignment (decision 0044) — one centre line for the whole introduction
+   ============================================================= */
+.intro { --nf: max(80px, calc(var(--k) * 158px)); }
+/* the name: equal padding on both sides, so the ink is centred (the old right padding pushed it left) */
+.sig__block { display: inline-grid; justify-items: start; }
+.sig__name { font-size: var(--nf); padding: .12em .16em .2em; }
+/* "hello, I'm" starts where the name's first letter starts */
+.sig__hello { translate: none; justify-self: start; margin: 0 0 calc(var(--nf) * .03) calc(var(--nf) * .18); }   /* clear of the S's top swash */
+/* the two roles: equal-width pills either side of the "&", so the pair is centred on the axis and the
+   "&" sits exactly under the middle of the name; Vibe Coder's code form fits inside the same width */
+.tag-p { justify-content: center; min-width: max(150px, calc(var(--k) * 216px)); }
+.sig__statement { margin-inline: auto; }
+@media (max-width: 760px) {
+  .intro { --nf: clamp(72px, 24.5vw, 112px); }
+  .sig__name { padding-inline: .1em; }
+  .sig__w + .sig__w { padding-left: .42em; }
+  .sig__name { text-align: left; }        /* two lines: Shailja at the left edge, Sharma indented under it */
+  .tag-p { min-width: 146px; padding-inline: 12px; }
+  .tags { gap: 8px; }
+}
+
+/* =============================================================
+   The introduction, composed (decision 0046) — one sizing system, one rhythm. This block is the last word
+   on the intro's type; everything is sized from two variables:
+     --nf  the signature's size: clamp()ed to the viewport and the hero's scale factor (--k)
+     --u   the rhythm unit: every gap is a multiple of it
+   ============================================================= */
+.intro { --nf: clamp(76px, min(calc(var(--k) * 140px), 10.4vw), 150px); --u: clamp(10px, calc(var(--nf) * .1), 15px);
+  width: min(94vw, calc(var(--nf) * 6.6)); }
+/* 1 · hello, I'm — small, handwritten, hanging over the signature's first letter */
+.sig__hello { font-size: clamp(19px, calc(var(--nf) * .17), 26px); margin: 0 0 calc(var(--u) * -.4) calc(var(--nf) * .2); }
+/* 2 · the signature — one line wherever it fits; room for the swashes and the j's descender */
+.sig__name { font-size: var(--nf); line-height: .95; padding: .1em .16em .18em; }
+/* 3 · the roles — one connected element, close under the name */
+.tags { margin-top: calc(var(--u) * .6); gap: calc(var(--u) * 1.1); }
+.tag-p { height: clamp(40px, calc(var(--nf) * .32), 48px); padding-inline: clamp(16px, calc(var(--nf) * .16), 24px); min-width: clamp(146px, calc(var(--nf) * 1.38), 204px);
+  font-size: clamp(15px, calc(var(--nf) * .125), 18px); letter-spacing: -.005em; }
+.tags__amp { font-size: clamp(20px, calc(var(--nf) * .19), 28px); }
+/* 4 · the statement — two deliberate lines, more air above it than between the name and the roles */
+.sig__statement { margin-top: calc(var(--u) * 2.4); max-width: none; font-size: clamp(16px, calc(var(--nf) * .158), 23px); line-height: 1.42; letter-spacing: -.008em; text-wrap: initial; }
+/* "thoughtful": its own breathing room, so the oval never touches the neighbouring words */
+.jumble--em { margin-inline: .26em .24em; }
+.jumble.circled .circled__ring { left: -11%; width: 122%; top: -32%; height: 164%; }
+
+/* tablet: the name must stay clear of the objects either side */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .intro { --nf: clamp(76px, 12.4vw, 130px); }
+}
+/* phones: the name wraps on purpose (Shailja / Sharma), the statement flows naturally with side margins */
+@media (max-width: 760px) {
+  .intro { --nf: clamp(70px, 23vw, 104px); --u: 10px; width: auto; padding-inline: 20px; }
+  .sig__name { line-height: .8; }
+  .sig__br { display: none; }
+  .sig__statement { font-size: 17px; max-width: 30ch; margin-inline: auto; }
+  .tag-p { min-width: 0; width: 138px; padding-inline: 10px; font-size: 15px; }
+  .tags { gap: 8px; }
+}
+/* reduced motion: the oval is simply there (it was kept hidden by the more specific drawing rule) */
+@media (prefers-reduced-motion: reduce) { .jumble.circled.is-in .circled__ring path { stroke-dashoffset: 0; animation: none; } }
+
+/* =============================================================
+   Editorial introduction (decision 0048) — left-aligned, three levels of type, one left edge.
+     1 · label        small sans, medium, spaced capitals
+     2 · the name     the signature, larger, a quiet charcoal → muted-indigo gradient
+     3 · description  clean sans, larger, warm grey, two deliberate lines
+   Everything (label, name ink, roles, description) starts on the same edge: the name's own left padding,
+   --edge. The block is a centred max-width container, so the objects either side keep their room.
+   ============================================================= */
+.intro { --nf: clamp(80px, min(calc(var(--k) * 158px), 11.6vw), 176px); --edge: calc(var(--nf) * .16); --u: clamp(10px, calc(var(--nf) * .1), 16px);
+  width: min(92vw, calc(var(--nf) * 6.3)); text-align: left; }
+.intro__inner { justify-items: start; }
+.sig__block { justify-items: start; }
+/* 1 · the label */
+.sig__hello { margin: 0 0 calc(var(--u) * .2) var(--edge); rotate: none; translate: none;
+  font: 500 clamp(12px, calc(var(--nf) * .095), 15px)/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+/* 2 · the name */
+.sig__name { padding: .08em .16em .18em; line-height: .95; text-align: left; }
+.sig__ink { color: transparent; -webkit-text-fill-color: transparent; background: linear-gradient(100deg, #26242D 0%, #302D40 42%, #4C5088 100%); -webkit-background-clip: text; background-clip: text;
+  padding: .1em .12em .2em 0; margin: -.1em -.12em -.2em 0; }
+.sig__l { -webkit-text-fill-color: transparent; }
+@media (hover: hover) { .sig__name:hover .sig__ink { color: transparent; filter: brightness(1.12) saturate(1.1); } }
+:root[data-theme="night"] .sig__ink { background-image: linear-gradient(100deg, #F1EFF8 0%, #D9D6F0 45%, #A9AEEA 100%); }
+:root[data-warm="on"] .sig__ink { background-image: linear-gradient(100deg, #2B2117 0%, #3A2B1E 45%, #8A5A2A 100%); }
+:root[data-theme="night"][data-warm="on"] .sig__ink { background-image: linear-gradient(100deg, #F6E8D4 0%, #EBD3B0 50%, #E9A35A 100%); }
+.sig__flourish { left: var(--edge); right: auto; width: 82%; }
+/* the roles: under the name, on the same edge, quieter than it */
+.tags { display: flex; justify-content: flex-start; align-items: center; width: auto; margin: calc(var(--u) * .5) 0 0 var(--edge); gap: calc(var(--u) * .9); pointer-events: none; }
+.tags > * { justify-self: auto; }
+.tag-p { min-width: 0; height: clamp(38px, calc(var(--nf) * .27), 46px); padding-inline: clamp(16px, calc(var(--nf) * .13), 22px); font-size: clamp(14px, calc(var(--nf) * .105), 17px); }
+/* 3 · the description */
+.sig__statement { margin: calc(var(--u) * 2.4) 0 0 var(--edge); text-align: left; max-width: 26ch;
+  font: 400 clamp(18px, calc(var(--nf) * .17), 27px)/1.38 var(--sans); letter-spacing: -.012em; color: color-mix(in srgb, var(--ink) 68%, var(--bg)); }
+.sig__statement .jumble--strong { color: var(--ink); }
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .intro { --nf: clamp(76px, 12.6vw, 136px); }
+}
+@media (max-width: 760px) {
+  .intro { --nf: clamp(70px, 23.5vw, 106px); --edge: calc(var(--nf) * .1); width: auto; padding-inline: 18px; }
+  .sig__name { padding-inline: .1em; }
+  .sig__statement { font-size: 18px; max-width: 24ch; }
+  .tags { gap: 8px; flex-wrap: wrap; }
+  .tag-p { width: auto; padding-inline: 14px; }
+}
+
+/* =============================================================
+   Centred introduction, larger signature (decision 0050) — supersedes the left alignment of 0048.
+   One central column: label → signature → underline → roles → description, every element centred by the
+   same container (text-align / justify-items / justify-content), no offsets. Sizes stay clamp()-based.
+   ============================================================= */
+.intro { --nf: clamp(84px, min(calc(var(--k) * 176px), 12.2vw), 200px); --edge: 0px; --u: clamp(10px, calc(var(--nf) * .1), 18px);
+  width: min(96vw, calc(var(--nf) * 6.6)); text-align: center; }
+.intro__inner, .sig__block { justify-items: center; }
+.sig__hello { justify-self: center; margin: 0 0 calc(var(--u) * .5); }
+.sig__name { text-align: center; padding: .08em .16em .2em; }
+.sig__flourish { left: 9%; right: auto; width: 82%; bottom: -.04em; }
+.tags { justify-content: center; margin: calc(var(--u) * .8) 0 0; }
+.tag-p { height: clamp(38px, calc(var(--nf) * .24), 46px); padding-inline: clamp(16px, calc(var(--nf) * .12), 22px); font-size: clamp(14px, calc(var(--nf) * .095), 17px); }
+.sig__statement { margin: calc(var(--u) * 2.2) auto 0; text-align: center; max-width: none;
+  font-size: clamp(19px, calc(var(--nf) * .16), 30px); line-height: 1.38; }
+@media (min-width: 761px) and (max-width: 1100px) { .intro { --nf: clamp(80px, 12.4vw, 136px); } }
+@media (max-width: 760px) {
+  .intro { --nf: clamp(76px, 26vw, 116px); width: auto; padding-inline: 16px; }
+  .sig__name { text-align: center; }
+  .sig__w + .sig__w { padding-left: 0; }
+  .sig__statement { font-size: 19px; max-width: 22ch; }
+  .tags { flex-wrap: wrap; justify-content: center; }
+}
+
+/* =============================================================
+   The statement, typeset (decision 0051) — an editorial line, not a paragraph.
+   Two centred lines, ≈38–44px on desktop, regular weight, line-height 1.24. Supporting words are a softer
+   charcoal; "complex problems" and "thoughtful" carry full ink. Hover over the sentence (or focus) redraws the
+   oval around "thoughtful" by hand and warms its colour slightly; nothing in the sentence moves or scrambles.
+   ============================================================= */
+.sig__statement { margin-top: calc(var(--u) * 3.2); max-width: 26ch; margin-inline: auto;
+  font: 400 clamp(24px, 3vw, 44px)/1.24 var(--sans); letter-spacing: -.022em; color: color-mix(in srgb, var(--ink) 62%, var(--bg));
+  text-wrap: balance; transition: color .4s var(--ease); }
+.sig__statement .jumble--strong, .sig__statement .jumble--em { color: var(--ink); font-weight: 500; transition: color .4s var(--ease); }
+.sig__statement .jumble--em { font: italic 500 1em/1 var(--display); letter-spacing: -.01em; margin-inline: .2em .16em; }
+/* calm: no letter drift in the statement */
+.sig__statement .jumble__w.is-going .jumble__l { animation: none; }
+/* the oval: close to the word, a thin organic line */
+.jumble.circled .circled__ring { left: -8%; width: 116%; top: -22%; height: 144%; stroke-width: 1.6; opacity: .9; }
+.jumble.circled .circled__ring path { vector-effect: non-scaling-stroke; }
+.jumble.circled.is-in .circled__ring path { animation: scribble .95s cubic-bezier(.45, .05, .3, 1) forwards; }
+@media (hover: hover) {
+  .sig__statement:hover { color: color-mix(in srgb, var(--ink) 72%, var(--bg)); }
+  .sig__statement:hover .jumble--em { color: color-mix(in srgb, var(--ink) 80%, var(--peri-ink)); }
+}
+.jumble--em:focus-visible { outline: none; color: color-mix(in srgb, var(--ink) 80%, var(--peri-ink)); }
+@media (min-width: 761px) and (max-width: 1100px) { .sig__statement { font-size: clamp(24px, 3.4vw, 34px); } }
+@media (max-width: 760px) { .sig__statement { font-size: clamp(21px, 6vw, 25px); max-width: 17ch; line-height: 1.26; } }
+/* the sentence itself takes the pointer (the intro block around it lets clicks through to the objects) */
+.sig__statement { pointer-events: auto; cursor: default; }
+/* the italic's ascenders (t, h, f) reach high: the oval clears them, still hugging the word's width */
+.jumble.circled .circled__ring { left: -8%; width: 116%; top: -38%; height: 172%; }
+@media (max-width: 760px) { .sig__statement .jumble--em { margin-inline: .32em .2em; } }
+/* italics lean out of their box: the oval is a touch wider than the word, and the word gets matching room */
+.jumble.circled .circled__ring { left: -13%; width: 125%; }
+.sig__statement .jumble--em { margin-inline: .34em .3em; }
+@media (max-width: 760px) { .sig__statement .jumble--em { margin-inline: .5em .3em; } }

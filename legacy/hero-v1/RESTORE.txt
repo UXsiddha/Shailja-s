@@ -1,0 +1,1 @@
+Restore: cp -R legacy/hero-v1/hero/* src/components/hero/ && cp legacy/hero-v1/styles/*.css src/styles/  (and paste the content-*.ts blocks back into src/content.ts)

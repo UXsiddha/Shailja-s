@@ -1,0 +1,120 @@
+/* Daylight journey (0133), after oorjakapoor.com: a warm off white page, near black type in Inter, big
+   serif headings (Instrument Serif), a sunset orange call to action, glass for the nav, the waypoint card
+   and the experience cards. The About book is dark. No monospaced type (owner's rule). */
+:root {
+  --bg: #FAF8F2;
+  --ink: #1B1B18;
+  --slate: #66675F;
+  --mute: #9A9A90;
+  --peach: #FFD494;
+  --pink: #F2A9AE;
+  --sticker: #EE9AA0;
+  --leaf: #6E8F3A;
+  --chip-pink: #F9DADB;
+  --chip-peach: #FCE5C2;
+  --chip-green: #E1F0CC;
+  --chip-blue: #DCE9F7;
+  --line: rgba(27, 27, 24, .1);
+  --glass-edge: rgba(255, 255, 255, .85);
+  --sans: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+html.is-dark, html.is-dark body { background: #050506; color: #F2F0EB; color-scheme: dark; }
+body { font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden; }
+p { margin: 0; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+button { font: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+html.is-bending body { pointer-events: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.page { position: relative; z-index: 2; }
+
+/* ============ Glass (nav, experience cards) ============ */
+.glass {
+  position: relative;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .5));
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: 0 24px 50px -30px rgba(60, 50, 30, .3), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: rgba(255, 255, 255, .94); } }
+@media (prefers-reduced-transparency: reduce) { .glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ============ The journey (0134, Journey.tsx): snow mountain, clear sky, the sun's glare ============ */
+.jr-h { position: relative; height: 480vh; }
+.jr-h.is-still { height: 100vh; height: 100svh; }
+.jr-h__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #DCE8F6; }
+.jr-h__sky { position: absolute; inset: 0; background: linear-gradient(180deg, #8FB9E6 0%, #B5D2F0 34%, #DCE8F6 62%, #EEF3F9 100%); }
+.jr-h__cam { position: absolute; left: 0; top: 0; width: 1600px; height: 1000px; transform-origin: 0 0; will-change: transform; }
+.jr-h__img, .jr-h__svg { position: absolute; inset: 0; width: 1600px; height: 1000px; display: block; user-select: none; }
+.jr-h__svg { overflow: visible; }
+/* the sun's glare: a white core, a warm bloom washing the upper right, a long soft streak and three faint
+   flare discs along the diagonal; it breathes very slowly (opacity and scale only) */
+.jr-h__glare { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.jr-h__sun { position: absolute; right: 9vw; top: 7vh; width: 46vmax; height: 46vmax; translate: 50% -50%; border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 0 6%, rgba(255, 252, 240, .95) 10%, rgba(255, 238, 205, .55) 28%, rgba(255, 233, 200, .18) 55%, transparent 75%);
+  animation: glare 9s ease-in-out infinite; }
+.jr-h__sun::after { content: ''; position: absolute; left: 50%; top: 50%; width: 140%; height: 3px; translate: -50% -50%; rotate: -24deg;
+  background: linear-gradient(90deg, transparent, rgba(255, 250, 235, .7) 45%, #fff 50%, rgba(255, 250, 235, .7) 55%, transparent); filter: blur(2px); }
+.jr-h__flare { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .5), rgba(255, 244, 222, .15) 70%, transparent); }
+.jr-h__flare--1 { right: 26vw; top: 26vh; width: 90px; height: 90px; }
+.jr-h__flare--2 { right: 38vw; top: 42vh; width: 46px; height: 46px; opacity: .7; }
+.jr-h__flare--3 { right: 46vw; top: 55vh; width: 130px; height: 130px; opacity: .4; }
+@keyframes glare { 50% { opacity: .82; scale: 1.06; } }
+.jr-h__fade { position: absolute; left: 0; right: 0; bottom: 0; height: 18vh; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+.jr-h__copy { position: absolute; left: 5vw; top: 50%; translate: 0 -50%; max-width: 44vw; color: #172033; }
+.jr-h__kicker { display: inline-block; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, .6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font: 500 14px/1 var(--sans); color: #34405A; }
+.jr-h__title { margin: 20px 0 0; font: 400 clamp(58px, 7.4vw, 128px)/.9 var(--serif); letter-spacing: -.02em; }
+.jr-h__tag { margin-top: 20px; font: 400 italic clamp(20px, 1.8vw, 28px)/1.3 var(--serif); color: #34405A; max-width: 30ch; }
+.jr-h__cta { display: inline-flex; gap: 10px; align-items: center; margin-top: 30px; padding: 15px 22px; border-radius: 10px; background: #F26B3A; color: #fff; font: 600 15px/1 var(--sans); text-decoration: none; box-shadow: 0 14px 30px -14px rgba(242, 107, 58, .8); transition: translate .4s var(--ease-out); }
+.jr-h__cta:hover { translate: 0 -3px; }
+.jr-h__copy > * { opacity: 0; translate: 0 24px; animation: rise 1.1s var(--ease-out) forwards; }
+.jr-h__copy > :nth-child(2) { animation-delay: .1s; } .jr-h__copy > :nth-child(3) { animation-delay: .2s; } .jr-h__copy > :nth-child(4) { animation-delay: .3s; }
+html.is-held .jr-h__copy > * { animation-play-state: paused; }
+@keyframes rise { to { opacity: 1; translate: 0 0; } }
+.jr-h__cue { position: absolute; left: 50%; bottom: 3vh; translate: -50% 0; margin: 0; font: 500 13px/1 var(--sans); color: #34405A; }
+.jr-h__cue::after { content: ''; display: block; width: 1px; height: 26px; margin: 10px auto 0; background: currentColor; animation: cue 1.6s var(--ease-out) infinite; transform-origin: 50% 0; }
+@keyframes cue { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+.jr-h__card {
+  position: absolute; right: 3vw; bottom: 4vh; width: min(400px, 34vw); height: 132px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; border-radius: 18px; color: #172033; text-decoration: none; overflow: hidden;
+}
+.jr-h__cardLabel { position: relative; font: 400 clamp(40px, 4vw, 64px)/1 var(--serif); letter-spacing: -.01em; animation: card-in .6s var(--ease-out); }
+@keyframes card-in { from { opacity: 0; translate: 0 40%; } }
+.jr-h__arrow { position: relative; font: 300 44px/1 var(--sans); transition: translate .4s var(--ease-out); }
+.jr-h__card:hover .jr-h__arrow { translate: 8px 0; }
+.jr-h__stops { position: absolute; right: 3vw; bottom: 4vh; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.jr-h__stops .jr-h__card { position: relative; right: auto; bottom: auto; width: 210px; height: 80px; padding: 0 20px; font: 400 30px/1 var(--serif); }
+@media (max-width: 760px) {
+  .jr-h__copy { left: 6vw; right: 6vw; top: 84px; translate: none; max-width: none; }
+  .jr-h__title { margin-top: 14px; font-size: clamp(44px, 13vw, 64px); }
+  .jr-h__tag { margin-top: 10px; font-size: 18px; }
+  .jr-h__cta { margin-top: 16px; padding: 12px 18px; }
+  .jr-h__card { left: 4vw; right: 4vw; width: auto; height: 84px; padding: 0 22px; }
+  .jr-h__cardLabel { font-size: 40px; }
+  .jr-h__cue { display: none; }
+  .jr-h__stops { left: 4vw; right: 4vw; } .jr-h__stops .jr-h__card { width: auto; height: 64px; font-size: 24px; }
+  .jr-h__sun { right: 6vw; top: 4vh; }
+}
+
+/* ============ Her, the whole character (Character.tsx, 0135) ============ */
+.char { position: fixed; left: 0; top: 0; z-index: 30; transform-origin: 50% 100%; pointer-events: none; opacity: 0; transition: opacity .8s; will-change: transform; }
+.char.is-on { opacity: 1; }
+.char.is-front { z-index: 130; }
+html.is-dark .char { display: none; }
+/* her picture ends at the waist: that edge fades away */
+.char__art { display: block; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(#000 74%, transparent 97%); mask-image: linear-gradient(#000 74%, transparent 97%); }
+.char__hit { position: absolute; left: 22%; right: 18%; top: 6%; bottom: 14%; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; border-radius: 40% 40% 20% 20%; }
+.char__hit:focus-visible { outline: 2px solid #172033; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .jr-h__copy > * { opacity: 1; translate: none; animation: none; }
+  .jr-h__sun, .jr-h__cue::after { animation: none; } .jr-h__cardLabel { animation: none; }
+}

@@ -1,0 +1,32 @@
+import { spawn } from 'node:child_process'; import { writeFileSync } from 'node:fs';
+const port = 9700 + Math.floor(Math.random() * 90);
+const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, '--use-angle=metal', '--hide-scrollbars', `--user-data-dir=/tmp/cdp-${port}`, 'about:blank'], { stdio: 'ignore' });
+const sleep = ms => new Promise(r => setTimeout(r, ms)); let ws;
+for (let i = 0; i < 50; i++) { try { const t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page'); if (t) { ws = new WebSocket(t.webSocketDebuggerUrl); break; } } catch {} await sleep(200); }
+await new Promise(r => ws.onopen = r); let id = 0; const pend = new Map(); const logs = [];
+ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d.result); pend.delete(d.id); }
+  if (d.method === 'Runtime.exceptionThrown') logs.push('EXC ' + JSON.stringify(d.params.exceptionDetails).slice(0, 300));
+  if (d.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(d.params.type)) logs.push(d.params.type + ' ' + d.params.args.map(a => a.value ?? a.description).join(' ').slice(0, 300)); };
+const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async x => (await send('Runtime.evaluate', { expression: x, returnByValue: true })).result?.value;
+const shot = async n => { const { data } = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(`i-${n}.png`, Buffer.from(data, 'base64')); };
+const mouse = (type, x, y) => send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1, pointerType: 'mouse' });
+await send('Runtime.enable');
+await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+await send('Page.navigate', { url: 'http://localhost:5173/' }); await sleep(7000);
+const r = await ev(`(()=>{const b=document.querySelector('.her').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height*0.35]})()`);
+await mouse('mouseMoved', 200, 700); await sleep(300);
+await mouse('mouseMoved', r[0], r[1]); await sleep(1800);
+console.log('1 hover her, bubble:', await ev(`document.querySelector('.her__bubble').textContent`)); await shot(1);
+await mouse('mousePressed', r[0], r[1]); await mouse('mouseReleased', r[0], r[1]); await sleep(800);
+console.log('2 chat open:', await ev(`!!document.querySelector('.chat__panel')`), 'bubble hidden:', await ev(`document.querySelector('.her__bubble').classList.contains('is-away')`)); await shot(2);
+await ev(`[...document.querySelectorAll('.chat__chips .chip')].find(b=>b.textContent.includes('work'))?.click()`); await sleep(2800);
+console.log('3 after chip, work top:', await ev(`Math.round(document.getElementById('work').getBoundingClientRect().top)`), 'last msg:', await ev(`[...document.querySelectorAll('.chat__msg p')].pop().textContent`)); await shot(3);
+await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(500);
+console.log('4 chat closed:', await ev(`!document.querySelector('.chat__panel')`), 'focus on her:', await ev(`document.activeElement?.className`));
+await sleep(2500);
+const c = await ev(`(()=>{const b=document.querySelector('.wcard__media').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()`);
+await mouse('mouseMoved', c[0], c[1]); await sleep(1800);
+console.log('5 hover card, bubble:', await ev(`document.querySelector('.her__bubble').textContent`), 'lean:', await ev(`getComputedStyle(document.querySelector('.her__lean')).transform`)); await shot(5);
+console.log(logs.join('\n') || 'no console errors');
+ch.kill(); process.exit(0);

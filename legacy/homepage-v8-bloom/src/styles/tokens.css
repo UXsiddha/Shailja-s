@@ -1,0 +1,213 @@
+/* =====================================================================
+ * IN FULL BLOOM — semantic design tokens.
+ * Components only ever use the semantic names (--bg, --text, --accent …),
+ * never raw colours. Dark mode re-points the same names at night values:
+ * the composition stays, the light changes.
+ * Canvas scenes (the bloom, the meadow) read the --flower-* and --meadow-*
+ * tokens at runtime and re-read them when the theme changes.
+ * ===================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* — surfaces — */
+  --bg: #F7F2E7;               /* warm ivory */
+  --bg-raised: #FBF7EE;
+  --bg-sunk: #EFE8D8;
+  --glass: rgba(255, 251, 241, 0.58);
+  --glass-strong: rgba(255, 251, 241, 0.78);
+  --glass-border: rgba(84, 66, 34, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.75);
+  --glass-shade: rgba(120, 92, 40, 0.08);
+
+  /* — type — */
+  --text: #24221E;             /* deep charcoal */
+  --text-soft: #645C51;        /* muted warm grey (≥ 4.5:1 on ivory and the sky) */
+  --text-faint: #6B6357;       /* placeholders, small labels (≥ 4.5:1) */
+  --text-on-accent: #24221E;
+
+  /* — accents — */
+  --accent: #E2A22B;           /* sunflower */
+  --accent-deep: #B87A12;      /* amber, for display-size accent words */
+  --accent-ink: #875707;       /* amber for small text (≥ 4.5:1) */
+  --accent-soft: rgba(226, 162, 43, 0.16);
+  --sage: #8BA27E;
+  --sage-deep: #55704A;
+  --sky: #9DB7C9;
+  --line: rgba(60, 48, 28, 0.12);
+  --line-strong: rgba(60, 48, 28, 0.24);
+  --focus: #B87A12;
+
+  /* — project tones (covers) — */
+  --tone-sky-a: #DCE7EE;  --tone-sky-b: #B9CDDB;  --tone-sky-ink: #2F4A5C;
+  --tone-sage-a: #E2E8D8; --tone-sage-b: #C4D2B6; --tone-sage-ink: #3C5233;
+  --tone-clay-a: #F0E0D2; --tone-clay-b: #DFC1A6; --tone-clay-ink: #6B4226;
+  --tone-lilac-a: #E6E2EE; --tone-lilac-b: #CCC6DD; --tone-lilac-ink: #463E62;
+  --tone-apricot-a: #F6E4C8; --tone-apricot-b: #EBCB98; --tone-apricot-ink: #6E4A14;
+
+  /* — shadows: warm, low, natural — */
+  --shadow-sm: 0 1px 2px rgba(74, 52, 18, 0.06), 0 2px 8px rgba(74, 52, 18, 0.05);
+  --shadow-md: 0 2px 6px rgba(74, 52, 18, 0.06), 0 12px 32px rgba(74, 52, 18, 0.09);
+  --shadow-lg: 0 4px 12px rgba(74, 52, 18, 0.07), 0 30px 80px rgba(74, 52, 18, 0.14);
+
+  /* — the sunflower (bloom canvas) — */
+  --flower-seed-1: #4A2E16;
+  --flower-seed-2: #7A4A1C;
+  --flower-seed-3: #B9781E;
+  --flower-petal-1: #F2B632;
+  --flower-petal-2: #E59A1C;
+  --flower-petal-3: #F8D166;
+  --flower-leaf-1: #6F8F55;
+  --flower-leaf-2: #9DB27C;
+  --flower-spark: #FFF6DA;
+  --flower-glass: rgba(255, 236, 180, 0.32);
+  --flower-glass-edge: rgba(255, 255, 255, 0.85);
+  --flower-dust: #D9C79E;
+  --flower-alpha: 1;
+
+
+  /* — the living sky (fixed, behind everything) — */
+  --sky-top: #DCE8EF;          /* pale blue */
+  --sky-mid: #EEF0EA;
+  --sky-low: #F7F2E7;          /* melts into the warm ivory page */
+  --sun-glow: rgba(255, 214, 140, 0.42);
+  --sun-core: rgba(255, 238, 200, 0.7);
+  --cloud-body: #FFFFFF;
+  --cloud-light: #FFF6E2;      /* sun-lit edges */
+  --cloud-shade: #D9E1E8;      /* soft underside */
+  --cloud-alpha: 0.9;
+
+  /* — the meadow (footer canvas) — */
+  --meadow-sky-top: #F3E6CC;
+  --meadow-sky-mid: #F6D9A4;
+  --meadow-sky-low: #F2C27E;
+  --meadow-sun: #FFF1C8;
+  --meadow-sun-glow: rgba(255, 214, 128, 0.55);
+  --meadow-hill-far: #C9C49A;
+  --meadow-hill-near: #A3AE7A;
+  --meadow-ground: #6E8650;
+  --meadow-stem: #5F7D43;
+  --meadow-leaf: #6F9150;
+  --meadow-petal-1: #F2B632;
+  --meadow-petal-2: #E39424;
+  --meadow-seed: #4B2F17;
+  --meadow-haze: rgba(247, 228, 190, 0.55);
+  --meadow-ink: #24221E;
+
+  /* — type scale — */
+  --font-display: 'Bricolage Grotesque', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --fs-hero: clamp(2.9rem, 1.2rem + 6.6vw, 7.6rem);
+  --fs-h2: clamp(2.4rem, 1.3rem + 4.2vw, 5.4rem);
+  --fs-h3: clamp(1.5rem, 1.1rem + 1.5vw, 2.4rem);
+  --fs-quote: clamp(1.7rem, 1rem + 2.8vw, 3.6rem);
+  --fs-lead: clamp(1.06rem, 0.98rem + 0.4vw, 1.3rem);
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-label: 0.75rem;
+
+  --wght-display: 330;
+  --wght-strong: 520;
+
+  /* — space — */
+  --gutter: clamp(16px, 4vw, 56px);
+  --section-y: clamp(96px, 14vh, 180px);
+  --maxw: 1320px;
+
+  /* — radii — */
+  --r-sm: 10px;
+  --r-md: 18px;
+  --r-lg: 28px;
+  --r-pill: 999px;
+
+  /* — motion — */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-soft: cubic-bezier(0.33, 0.9, 0.32, 1);
+  --dur-fast: 180ms;
+  --dur-mid: 420ms;
+  --dur-slow: 900ms;
+}
+
+/* — dark: deep midnight charcoal, luminous muted gold — */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #16181A;
+  --bg-raised: #1D2022;
+  --bg-sunk: #111314;
+  --glass: rgba(34, 37, 38, 0.56);
+  --glass-strong: rgba(34, 37, 38, 0.8);
+  --glass-border: rgba(240, 222, 182, 0.12);
+  --glass-highlight: rgba(255, 240, 205, 0.14);
+  --glass-shade: rgba(0, 0, 0, 0.3);
+
+  --text: #F1EBDF;
+  --text-soft: #B2AA9C;
+  --text-faint: #958E82;
+  --text-on-accent: #17181A;
+
+  --accent: #E2B65A;
+  --accent-deep: #EBC573;
+  --accent-ink: #EBC573;
+  --accent-soft: rgba(226, 182, 90, 0.16);
+  --sage: #7FA27A;
+  --sage-deep: #A3C49B;
+  --sky: #7F9AAE;
+  --line: rgba(241, 235, 223, 0.1);
+  --line-strong: rgba(241, 235, 223, 0.2);
+  --focus: #EBC573;
+
+  --tone-sky-a: #1E272D;  --tone-sky-b: #2B3A44;  --tone-sky-ink: #B9D0DF;
+  --tone-sage-a: #1F261C; --tone-sage-b: #2E3A29; --tone-sage-ink: #C3D6B4;
+  --tone-clay-a: #2A211B; --tone-clay-b: #3D2E23; --tone-clay-ink: #E9C9AD;
+  --tone-lilac-a: #23212B; --tone-lilac-b: #33303F; --tone-lilac-ink: #D3CDE6;
+  --tone-apricot-a: #2B241A; --tone-apricot-b: #3F3322; --tone-apricot-ink: #F0D3A3;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.35), 0 30px 80px rgba(0, 0, 0, 0.5);
+
+  --flower-seed-1: #2A1C10;
+  --flower-seed-2: #5A3A18;
+  --flower-seed-3: #C8902E;
+  --flower-petal-1: #E9BC5C;
+  --flower-petal-2: #C98F2E;
+  --flower-petal-3: #F6DA94;
+  --flower-leaf-1: #5E8058;
+  --flower-leaf-2: #86A77A;
+  --flower-spark: #FFE9B0;
+  --flower-glass: rgba(240, 200, 120, 0.16);
+  --flower-glass-edge: rgba(255, 230, 170, 0.5);
+  --flower-dust: #6E6248;
+  --flower-alpha: 0.92;
+
+
+  --sky-top: #141C24;          /* deep muted blue-charcoal */
+  --sky-mid: #171C21;
+  --sky-low: #16181A;
+  --sun-glow: rgba(200, 184, 140, 0.12);   /* moonlight */
+  --sun-core: rgba(235, 225, 195, 0.2);
+  --cloud-body: #2A333C;       /* darker cloud silhouettes */
+  --cloud-light: #57606A;      /* moonlit edges */
+  --cloud-shade: #1A2026;
+  --cloud-alpha: 0.55;
+
+  --meadow-sky-top: #121619;
+  --meadow-sky-mid: #1B2328;
+  --meadow-sky-low: #2E3330;
+  --meadow-sun: #F4E4BC;
+  --meadow-sun-glow: rgba(226, 190, 110, 0.22);
+  --meadow-hill-far: #262E2B;
+  --meadow-hill-near: #1F2923;
+  --meadow-ground: #161E19;
+  --meadow-stem: #2F4430;
+  --meadow-leaf: #34503A;
+  --meadow-petal-1: #C9A04E;
+  --meadow-petal-2: #9C762F;
+  --meadow-seed: #1A120A;
+  --meadow-haze: rgba(40, 46, 44, 0.5);
+  --meadow-ink: #F1EBDF;
+}

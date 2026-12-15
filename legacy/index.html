@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shailja — Product Designer</title>
+<meta name="description" content="Selected work by Shailja: Pre-Enrolment Portal and Utilisation, for Bajaj Finserv Health.">
+<meta name="theme-color" content="#F2EFE7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to work</a>
+
+<header class="nav">
+  <a class="nav__name" href="#top">Shailja</a>
+  <nav aria-label="Primary">
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- ===== 01 · Workstation entry ===== -->
+  <section class="hero" id="hero" aria-label="Introduction">
+    <div class="hero__stage">
+      <canvas class="hero__canvas" id="desk" aria-hidden="true"></canvas>
+
+      <!-- Shown when WebGL is unavailable -->
+      <div class="fallback" id="fallback" hidden>
+        <div class="fallback__monitor">
+          <div class="fallback__bar"><i></i><i></i><i></i><span>shailja / work</span></div>
+          <div class="fallback__grid">
+            <a href="#pre" class="fallback__card"><img src="assets/pre/sc-104.jpg" alt=""><b>Pre-Enrolment Portal</b></a>
+            <a href="#util" class="fallback__card fallback__card--util"><img src="assets/util/new-my-plans.png" alt=""><b>Utilisation</b></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__copy" data-fade>
+        <p class="eyebrow">Product designer</p>
+        <h1 class="hero__title">Shailja</h1>
+        <p class="hero__intro placeholder">[Short introduction — to supply]</p>
+      </div>
+
+      <div class="hero__dock" data-fade>
+        <p class="hero__hint"><span class="dot"></span> Click the screen to open a project, or scroll</p>
+        <div class="hero__btns" role="group" aria-label="Projects on the monitor">
+          <a href="#pre" class="chip" data-target="pre"><span>01</span> Pre-Enrolment Portal</a>
+          <a href="#util" class="chip" data-target="util"><span>02</span> Utilisation</a>
+        </div>
+      </div>
+
+      <div class="hero__veil" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ===== 02 · Work ===== -->
+  <section class="work" id="work" aria-labelledby="work-title">
+    <div class="work__head wrap">
+      <h2 id="work-title" class="work__title">Selected work</h2>
+      <p class="work__count mono">2 case studies · Bajaj Finserv Health</p>
+    </div>
+
+    <!-- PROJECT 01 — PRE-ENROLMENT PORTAL -->
+    <article class="proj proj--pre" id="pre" aria-labelledby="pre-title">
+      <div class="wrap">
+        <header class="proj__top">
+          <p class="proj__kicker mono"><span>01</span> Case study · Health insurance enrolment</p>
+          <h3 id="pre-title" class="proj__title">Pre-Enrolment <em>Portal</em></h3>
+          <p class="proj__lede">Making employee pre-enrolment easier to navigate.</p>
+        </header>
+
+        <a class="stage stage--browser" href="https://pre-enrolment-case-study.vercel.app/" target="_blank" rel="noopener" aria-label="Open the Pre-Enrolment Portal case study in a new tab" data-tilt>
+          <div class="browser layer" data-depth="1">
+            <div class="browser__bar"><i></i><i></i><i></i><span>Pre-Enrolment Portal · Confirm details</span></div>
+            <div class="browser__view"><img src="assets/pre/sc-104.jpg" alt="Redesigned welcome page: details from HR, the policy dates and the parents’ lock-in, confirmed before any cover." loading="lazy"></div>
+          </div>
+          <figure class="float float--tall layer" data-depth="2.2">
+            <img src="assets/pre/sc-96.jpg" alt="Redesigned Base Policy: sum insured, the top-up and its premium beside the cover." loading="lazy">
+          </figure>
+          <figure class="float float--wide layer" data-depth="3">
+            <img src="assets/pre/fg16-members.jpg" alt="Redesigned Add Dependants: eligible relations offered, Members: 2 of 3 added." loading="lazy">
+          </figure>
+          <span class="stage__cta mono">View case study ↗</span>
+        </a>
+
+        <div class="proj__body">
+          <div class="proj__desc">
+            <p>A redesign of how employees choose health cover, add family members and navigate the rules behind their benefits.</p>
+            <p class="muted">The original portal put the rules in one place and the choices somewhere else, so employees made a year of family cover decisions without seeing what each one meant. The redesign puts each rule and its cost on the step where the choice is made.</p>
+            <a class="cta" href="https://pre-enrolment-case-study.vercel.app/" target="_blank" rel="noopener">View case study <span aria-hidden="true">↗</span></a>
+          </div>
+
+          <ol class="decisions" aria-label="Four design decisions">
+            <li><span class="mono">D1</span><b>Rules first</b>The lock-in rule is confirmed on its own, before any cover is chosen.</li>
+            <li><span class="mono">D2</span><b>Cost beside cover</b>Sum insured, top-up and premium share one panel with the total.</li>
+            <li><span class="mono">D3</span><b>Family limits</b>One dependants list offers only the relations the policy covers, with a live count.</li>
+            <li><span class="mono">D4</span><b>Configuration</b>One flow for every company; each company’s rules are settings, stated on screen.</li>
+          </ol>
+
+          <dl class="meta">
+            <div><dt>Role</dt><dd>Product designer</dd></div>
+            <div><dt>Team</dt><dd>2 PMs, engineering</dd></div>
+            <div><dt>Client</dt><dd>Bajaj Finserv Health · Vidal Health TPA</dd></div>
+            <div><dt>Scope</dt><dd>Sign-in to review · 72 client companies</dd></div>
+            <div><dt>Platform</dt><dd class="placeholder">[Platform]</dd></div>
+            <div><dt>Timeline</dt><dd class="placeholder">[Duration]</dd></div>
+          </dl>
+        </div>
+
+        <aside class="numbers" aria-label="Enrolment reports">
+          <div class="numbers__item">
+            <p class="numbers__fig">82.9<small>%</small></p>
+            <p><b>Zepto</b> · 5,179 of 6,247 employees submitted their choices</p>
+          </div>
+          <div class="numbers__item">
+            <p class="numbers__fig">88.9<small>%</small></p>
+            <p><b>Everest Group</b> · 544 of 612 employees submitted their choices</p>
+          </div>
+          <p class="numbers__note">Enrolment reports from 2 of 72 client companies, dated 30 Sep 2026, read separately. Observed with no pre-redesign baseline, so they aren’t a measure of the redesign’s impact.</p>
+        </aside>
+      </div>
+    </article>
+
+    <!-- PROJECT 02 — UTILISATION -->
+    <article class="proj proj--util" id="util" aria-labelledby="util-title">
+      <div class="wrap util">
+        <div class="util__text">
+          <header class="proj__top">
+            <p class="proj__kicker mono"><span>02</span> Case study · Bajaj Finserv Health</p>
+            <h3 id="util-title" class="proj__title">Utilisation</h3>
+            <p class="proj__lede">Helping employees find and use their health benefits.</p>
+          </header>
+
+          <p class="util__desc">A redesign of My Plans and Usage Summary, so members can see what their employer’s plan covers, who it covers and what’s left, and book care from the same screen.</p>
+
+          <ul class="questions" aria-label="What members need to know">
+            <li><span class="mono">01</span>What’s included</li>
+            <li><span class="mono">02</span>Who’s covered</li>
+            <li><span class="mono">03</span>What’s left</li>
+            <li><span class="mono">04</span>How to use it</li>
+          </ul>
+
+          <dl class="meta meta--util">
+            <div><dt>Role</dt><dd>UX / Product Designer</dd></div>
+            <div><dt>Platform</dt><dd>Mobile app and PWA</dd></div>
+            <div><dt>Scope</dt><dd>My Plans, Usage Summary, policy states</dd></div>
+            <div><dt>Timeline</dt><dd class="placeholder">[Duration]</dd></div>
+          </dl>
+
+          <div class="considerations">
+            <p class="mono muted">Design considerations</p>
+            <p>Plan discovery · Benefit categorisation · Member eligibility · Benefit balances and limits · Policy states · Contextual service journeys</p>
+          </div>
+
+          <p class="util__impact"><b>Impact:</b> not measured yet. The case study lists what would show it: benefit-to-booking conversion, eligibility-related errors and benefit support requests.</p>
+
+          <a class="cta cta--util" href="https://utilisation-case-study.vercel.app/" target="_blank" rel="noopener">View case study <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <a class="stage stage--phones" href="https://utilisation-case-study.vercel.app/" target="_blank" rel="noopener" aria-label="Open the Utilisation case study in a new tab" data-tilt>
+          <figure class="phone phone--a layer" data-depth="1.6">
+            <div class="phone__screen"><img src="assets/util/new-usage-summary.png" alt="Redesigned Usage Summary: master wallet and each benefit’s balance against its limit." loading="lazy"></div>
+            <figcaption class="mono">Usage Summary</figcaption>
+          </figure>
+          <figure class="phone phone--main layer" data-depth="1">
+            <div class="phone__screen phone__screen--scroll"><img src="assets/util/new-my-plans.png" alt="Redesigned My Plans: plan card, quick actions, plan members and benefit categories." loading="lazy"></div>
+            <figcaption class="mono">My Plans</figcaption>
+          </figure>
+          <figure class="phone phone--b layer" data-depth="2.4">
+            <div class="phone__screen"><img src="assets/util/new-sheet-consult.png" alt="Choose type of consultation sheet over My Plans." loading="lazy"></div>
+            <figcaption class="mono">Consultation type</figcaption>
+          </figure>
+          <span class="stage__cta mono">View case study ↗</span>
+        </a>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===== Placeholders for sections not yet supplied ===== -->
+  <section class="wrap stub" id="about" aria-labelledby="about-title">
+    <h2 id="about-title" class="stub__title">About</h2>
+    <p class="placeholder">[About content — to supply]</p>
+  </section>
+</main>
+
+<footer class="wrap footer" id="contact">
+  <h2 class="footer__title">Say hello</h2>
+  <p class="placeholder">[Email · LinkedIn · Résumé — to supply]</p>
+  <p class="mono muted footer__small">Case study screens © their respective owners. Personal details in screens are blurred at source.</p>
+</footer>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

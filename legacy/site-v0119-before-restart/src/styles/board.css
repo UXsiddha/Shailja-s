@@ -1,0 +1,83 @@
+/* ============ the board on the qila wall (Board.tsx), after lunatemplate's About ============ */
+/* ---- the board: grid paper, after lunatemplate's About ---- */
+.aboard { --ink: #1B1C22; --hi: #2747D0;
+  position: relative; width: min(900px, 70vw); min-height: min(560px, 68vh); display: grid; place-items: center;
+  padding: clamp(56px, 6vw, 76px) clamp(140px, 21%, 200px);
+  color: var(--ink); border-radius: 22px;
+  background-color: #FBFAF5;
+  background-image: linear-gradient(rgba(39, 60, 140, .075) 1px, transparent 1px), linear-gradient(90deg, rgba(39, 60, 140, .075) 1px, transparent 1px);
+  background-size: 30px 30px; background-position: -1px -1px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 30px 60px -18px rgba(30, 40, 20, .45), 0 8px 18px -6px rgba(30, 40, 20, .25); }
+.aboard__in { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: clamp(18px, 2.4vw, 28px); pointer-events: none; }
+.aboard__in > * { pointer-events: auto; }
+.aboard__kicker { font: 500 12px/1 var(--font); letter-spacing: .16em; text-transform: uppercase; color: rgba(27, 28, 34, .55); }
+.aboard__text { font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(20px, 1.75vw, 27px); line-height: 1.28; letter-spacing: -.005em; max-width: 26em; text-wrap: pretty; }
+.aboard__w { font-style: italic; color: var(--hi); cursor: default; border-radius: 4px; outline: none;
+  background: linear-gradient(transparent 62%, rgba(255, 210, 60, 0) 62%); transition: background .4s, color .3s; }
+.aboard__w.is-lit, .aboard__w:focus-visible { background: linear-gradient(transparent 58%, rgba(255, 205, 50, .55) 58%); }
+.aboard__ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.oval { display: inline-flex; align-items: center; padding: 10px 26px; border: 1.2px solid var(--ink); border-radius: 50%; font-family: 'Instrument Serif', Georgia, serif; font-size: 19px; color: var(--ink); text-decoration: none;
+  transition: background .3s, color .3s, scale .3s var(--ease-out); }
+.oval:hover, .oval:focus-visible { background: var(--ink); color: #FBFAF5; scale: 1.04; }
+.oval--quiet { border-style: dashed; }
+
+/* ---- stickers ---- */
+.stk { position: absolute; left: var(--x); top: var(--y); z-index: 2; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  rotate: var(--r); transition: scale .35s var(--ease-out), rotate .35s var(--ease-out), filter .35s; outline: none; }
+.stk.is-drag { cursor: grabbing; z-index: 5; scale: 1.1; transition: scale .2s; }
+.stk:hover, .stk.is-lit, .stk:focus-visible { scale: 1.08; rotate: calc(var(--r) * -.6); z-index: 4; }
+.stk:focus-visible .stk__bob > * { outline: 2px solid var(--hi); outline-offset: 4px; }
+.stk__bob { animation: stk-bob 5.5s ease-in-out infinite; animation-delay: calc(var(--i) * -.9s); filter: drop-shadow(0 10px 12px rgba(30, 30, 40, .18)) drop-shadow(0 2px 3px rgba(30, 30, 40, .14)); }
+.stk.is-lit .stk__bob { animation: stk-bob 5.5s ease-in-out infinite, stk-wiggle .7s ease-in-out 2; animation-delay: calc(var(--i) * -.9s), 0s; }
+@keyframes stk-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes stk-wiggle { 0%, 100% { rotate: 0deg; } 25% { rotate: -5deg; } 75% { rotate: 5deg; } }
+.stk img, .stk svg { pointer-events: none; }
+
+.stk-photo { width: 150px; padding: 9px 9px 0; background: #fff; border-radius: 3px; }
+.stk-photo__pic { display: grid; place-items: center; aspect-ratio: 1; background: linear-gradient(160deg, #DCE5F4, #C9D3EA); overflow: hidden; font: 13px/1.3 var(--font); color: #56607A; }
+.stk-photo__pic img { width: 100%; height: 100%; object-fit: cover; }
+.stk-photo figcaption { font: 600 22px/1 'Caveat', cursive; color: #2B2B33; text-align: center; padding: 8px 0 10px; }
+.stk-note { width: 148px; min-height: 132px; padding: 22px 16px 14px; background: #FFE680; font: 600 22px/1.05 'Caveat', cursive; color: #3A3320; position: relative; }
+.stk-note::before { content: ''; position: absolute; left: 50%; top: -9px; width: 64px; height: 20px; translate: -50% 0; rotate: -3deg; background: rgba(255, 255, 255, .55); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.stk-badge { width: 150px; padding: 26px 14px 16px; background: #fff; border-radius: 10px; display: grid; gap: 3px; text-align: center; font: 12px/1.3 var(--font); color: #4A4E5C; border-top: 18px solid #2747D0; position: relative; }
+.stk-badge b { font-size: 15px; color: #1B1C22; font-weight: 600; margin-bottom: 2px; }
+.stk-badge__clip { position: absolute; top: -24px; left: 50%; width: 30px; height: 12px; translate: -50% 0; border-radius: 4px; background: #C9CCD6; }
+.stk-step { display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: #fff; border-radius: 12px; font: 600 21px/1 'Caveat', cursive; color: #1B1C22; white-space: nowrap; }
+.stk-step svg { width: 34px; height: 12px; fill: none; stroke: #2747D0; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.stk-step__b { color: #2747D0; }
+.stk-tools { display: flex; flex-wrap: wrap; gap: 6px; width: 228px; padding: 12px; background: #1E2233; border-radius: 12px; }
+.stk-tools li { padding: 5px 10px; border-radius: 100px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18); color: #EEF0FA; font: 500 12px/1.2 var(--font); }
+.stk-flower { width: 104px; height: 130px; display: block; }
+.stk-flower__petal { fill: #F6B81E; stroke: #D98A06; stroke-width: 1.2; }
+.stk-flower__disc { fill: #4A2A0E; }
+.stk-flower__seeds { fill: none; stroke: #7A4A16; stroke-width: 2.4; stroke-dasharray: 1.5 3.5; }
+.stk-flower__stem { fill: none; stroke: #5C7A2A; stroke-width: 4; stroke-linecap: round; }
+.stk-flower__leaf { fill: #6E8E34; }
+.stk-stamp { width: 104px; padding: 12px 8px 11px; background: #F4E3CF; color: #8A3B22; display: grid; justify-items: center; gap: 6px; text-align: center; font: 600 10px/1.15 var(--font); letter-spacing: .06em; text-transform: uppercase;
+  border: 2px dashed rgba(138, 59, 34, .35); outline: 5px solid #F4E3CF; border-radius: 2px; }
+.stk-stamp svg { width: 54px; height: 50px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
+
+.aboard__hint { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 12px; color: rgba(27, 28, 34, .5); pointer-events: none; }
+
+/* tablets: the stickers shrink */
+@media (max-width: 1100px) {
+  .aboard { width: 88vw; padding-inline: clamp(110px, 18%, 170px); }
+  .stk { scale: .82; }
+  .stk:hover, .stk.is-lit { scale: .9; }
+}
+/* phones: the words in the middle, four stickers above and below them */
+@media (max-width: 760px) {
+  .aboard { width: 100%; min-height: 0; padding: 180px 20px 170px; border-radius: 18px; }
+  .aboard__text { font-size: 20px; }
+  .stk { scale: .74; transform-origin: top left; }
+  .stk--photo { left: 4%; top: 14px; }
+  .stk--note { left: auto; right: 4%; top: 18px; transform-origin: top right; }
+  .stk--tools { left: 4%; top: auto; bottom: 34px; transform-origin: bottom left; }
+  .stk--flower { left: auto; right: 6%; top: auto; bottom: 30px; transform-origin: bottom right; }
+  .stk:hover, .stk.is-lit { scale: .8; }
+  .stk--wide { display: none; }
+}
+
+/* motion off: nothing bobs or wiggles */
+.about.is-still .stk__bob, .no-motion .stk__bob { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .stk__bob { animation: none !important; } }

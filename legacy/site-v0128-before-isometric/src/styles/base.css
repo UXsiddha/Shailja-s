@@ -1,0 +1,65 @@
+/* Light theme (0120), after spencergabor.work: a white page, deep bottle-green type, sage for the
+   second voice. Type from the Letterbloom brief (0121): Playfair Display 600 for the hero line, Inter
+   for small text (DM Mono dropped in 0124). */
+:root {
+  --bg: #FFFFFF;
+  --ink: #124037;
+  --ink-soft: rgba(18, 64, 55, .72);
+  --sage: #C8CCBF;
+  --display: 'Playfair Display', Georgia, serif;
+  --body: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 400 16px/1.5 var(--body); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+p { margin: 0; }
+img { max-width: 100%; display: block; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ============ Hero (0127, after motionsites.ai "Pulse 3D") ============ */
+/* a vivid sunflower-yellow stage (the yellow of her avatar's picture) with her name in big drifting
+   italic script behind; the heading at the top, the roles bottom left, "Let's connect" bottom right.
+   She stands in the middle (Companion.tsx draws her, fixed on the page). */
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
+.hero__stage { position: absolute; inset: 0; background: #FFD43B; overflow: hidden; clip-path: inset(0% 0% 0% 0% round 0px); }
+.hero__script { position: absolute; inset: -12% -30%; display: flex; flex-direction: column; justify-content: space-around; rotate: -8deg; }
+.hero__scriptrow {
+  font: italic 700 clamp(90px, 22vh, 230px)/1 var(--display); letter-spacing: -.02em; white-space: nowrap;
+  color: rgba(255, 255, 255, .3); animation: script-drift 70s linear infinite;
+}
+.hero__scriptrow:nth-child(even) { color: rgba(226, 160, 0, .32); animation-direction: reverse; margin-left: -40%; }
+@keyframes script-drift { from { transform: translateX(0); } to { transform: translateX(-30%); } }
+.hero__copy { position: absolute; left: 0; right: 0; top: clamp(70px, 10.5vh, 116px); padding: 0 4vw; text-align: center; z-index: 2; }
+.hero__title { margin: 0; font: 600 clamp(46px, 7.4vw, 132px)/1 var(--display); letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
+.hero__w { display: inline-block; white-space: nowrap; margin: 0 .11em; }
+.hero__l { display: inline-block; opacity: 0; transform: translateY(.55em) rotate(8deg); transition: opacity .6s, transform 1s cubic-bezier(.34, 1.56, .64, 1); transition-delay: calc(var(--i) * 40ms + 120ms); }
+.hero.is-in .hero__l { opacity: 1; transform: none; }
+.hero__tag {
+  position: absolute; left: 5vw; bottom: 8vh; z-index: 2; max-width: min(360px, 27vw);
+  font: 600 italic clamp(20px, 2.1vw, 32px)/1.15 var(--display); letter-spacing: -.01em; color: rgba(18, 64, 55, .78);
+}
+.hero__cta {
+  position: absolute; right: 5vw; bottom: 8vh; z-index: 2; padding: 17px 30px; border-radius: 999px;
+  background: var(--ink); color: #fff; text-decoration: none; font: 600 16px/1 var(--body); letter-spacing: .01em;
+  box-shadow: 0 10px 30px rgba(18, 64, 55, .25), inset 0 1px 0 rgba(255, 255, 255, .18);
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), box-shadow .4s;
+}
+.hero__cta:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 16px 40px rgba(18, 64, 55, .3); }
+.hero__cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.hero__flies { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 35; }
+
+/* after the heading: the roles and the button rise in */
+.hero__tag, .hero__cta { opacity: 0; translate: 0 18px; transition: opacity .8s var(--ease-out), translate 1s var(--ease-out), transform .5s cubic-bezier(.34, 1.56, .64, 1), box-shadow .4s; }
+.hero.is-typed .hero__tag, .hero.is-typed .hero__cta { opacity: 1; translate: 0 0; }
+@media (max-width: 759px) {
+  .hero__copy { top: 72px; }
+  .hero__title { font-size: clamp(40px, 13.5vw, 64px); line-height: 1.02; }
+  .hero__tag { left: 6vw; right: 6vw; bottom: auto; top: calc(72px + 3 * clamp(40px, 13.5vw, 64px) + 22px); max-width: none; text-align: center; font-size: clamp(18px, 5vw, 22px); }
+  .hero__cta { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__l, .hero__tag, .hero__cta { opacity: 1; transform: none; translate: none; transition: none; }
+  .hero__scriptrow { animation: none; }
+}

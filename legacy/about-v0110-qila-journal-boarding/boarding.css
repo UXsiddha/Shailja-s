@@ -1,0 +1,42 @@
+/* ---------- the boarding loader: a cabin wall, one plane window, the shade lifting (Boarding.tsx) ---------- */
+.board {
+  /* catches clicks while it's up, so a click to skip it never lands on the nav underneath */
+  position: fixed; inset: 0; z-index: 3000; overflow: hidden; pointer-events: auto; cursor: pointer;
+  /* day cabin: warm off-white plastic */
+  --wall-a: #ECE8E2; --wall-b: #CFC9C1;
+  --glow-a: rgba(0, 0, 0, 0); --glow-b: rgba(40, 30, 20, .10);
+  --bez-a: #FAF8F4; --bez-b: #C9C3BA; --edge: rgba(255, 255, 255, .85);
+  --rec-a: #8E877E; --rec-b: #B9B2A8; --rec-c: #D8D2CA;
+  --sh-a: #E3DED6; --sh-b: #F3F0EB; --rib: rgba(120, 110, 100, .10);
+  --lip: #D2CCC3; --grip: #A9A298; --seal: #4A4640;
+  --cap: #3B3731; --cap-soft: #7A736A;
+}
+.theme-dark .board {
+  /* night cabin: lights dimmed, a little warm */
+  --wall-a: #2A2B33; --wall-b: #17181E;
+  --glow-a: rgba(0, 0, 0, 0); --glow-b: rgba(0, 0, 0, .25);
+  --bez-a: #3A3B44; --bez-b: #1C1D23; --edge: rgba(255, 255, 255, .12);
+  --rec-a: #0B0B0F; --rec-b: #17171D; --rec-c: #26262E;
+  --sh-a: #33343C; --sh-b: #42434C; --rib: rgba(0, 0, 0, .18);
+  --lip: #2B2C33; --grip: #55565F; --seal: #050507;
+  --cap: #E6E3F0; --cap-soft: #9C9AAE;
+}
+.board__scene { position: absolute; inset: 0; will-change: transform; }
+.board__svg { display: block; }
+.bd-wall-a { stop-color: var(--wall-a); } .bd-wall-b { stop-color: var(--wall-b); }
+.bd-glow-a { stop-color: var(--glow-a); } .bd-glow-b { stop-color: var(--glow-b); }
+.bd-bez-a { stop-color: var(--bez-a); } .bd-bez-b { stop-color: var(--bez-b); }
+.bd-rec-a { stop-color: var(--rec-a); } .bd-rec-b { stop-color: var(--rec-b); } .bd-rec-c { stop-color: var(--rec-c); }
+.bd-sh-a { stop-color: var(--sh-a); } .bd-sh-b { stop-color: var(--sh-b); }
+.bd-edge { stroke: var(--edge); }
+.bd-rib { stroke: var(--rib); }
+.bd-lip { fill: var(--lip); }
+.bd-grip { fill: var(--grip); }
+.bd-seal { stroke: var(--seal); opacity: .55; }
+
+.board__cap { position: absolute; left: 0; right: 0; text-align: center; color: var(--cap); }
+.board__cap p { margin: 0; }
+.board__kicker { font-size: 12px; letter-spacing: .02em; color: var(--cap-soft); }
+.board__title { font-family: 'Anton', sans-serif; font-size: clamp(22px, 2.4vw, 30px); letter-spacing: .02em; text-transform: uppercase; margin-top: 6px !important; }
+.board__note { font-size: 13px; color: var(--cap-soft); margin-top: 2px !important; }
+.board__skip { position: absolute; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); margin: 0; text-align: center; font-size: 12px; color: var(--cap-soft); }

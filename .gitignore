@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.vercel/
+.DS_Store
+.claude/settings.local.json
+# personal documents never go to GitHub
+BirthCertificate_*.pdf

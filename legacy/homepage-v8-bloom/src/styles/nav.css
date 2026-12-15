@@ -1,0 +1,140 @@
+/* ============ Navigation (after vandanar.design) ============
+   Header: sits on the hero and scrolls away with the page. No container, no border:
+   the identity top-left, small uppercase tracked links top-right.
+   Dock: once past the hero, a small "Menu" that unfolds the links sideways.
+   Phones: a two-bar button and a full-screen menu with numbered links. */
+
+.head {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 30;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: clamp(18px, 3vw, 44px) var(--gutter);
+  color: var(--text); pointer-events: none;
+}
+.head > * { pointer-events: auto; }
+.is-forming .head { opacity: 0; }
+.head { transition: opacity .9s var(--ease-out) .2s; }
+
+.ident {
+  display: block; text-decoration: none; text-transform: uppercase;
+  font-family: var(--font-display); font-weight: 450; font-variation-settings: 'opsz' 48;
+  font-size: clamp(22px, 2.3vw, 32px); line-height: 1.12; letter-spacing: .02em;
+}
+
+.head__nav { display: flex; align-items: center; gap: clamp(22px, 2.8vw, 44px); margin-top: 4px; }
+.head__nav a, .dock__links a {
+  position: relative; display: inline-flex; align-items: center; min-height: 44px;
+  font-family: var(--font-body); font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+  text-decoration: none; color: var(--text);
+}
+/* the current section: a small gold seed under the word */
+.head__nav a::after, .dock__links a::after {
+  content: ''; position: absolute; left: 50%; bottom: 6px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%;
+  background: var(--accent); transform: scale(0); transition: transform .45s var(--ease-out);
+}
+.head__nav a[aria-current]::after, .dock__links a[aria-current]::after { transform: scale(1); }
+.head__nav a:focus-visible, .dock__links a:focus-visible, .ident:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+
+/* letters roll up on hover, one after another */
+.roll { display: inline-flex; overflow: hidden; line-height: 1.15; vertical-align: bottom; }
+.roll .ch {
+  display: inline-block; white-space: pre; text-shadow: 0 1.15em 0 currentColor;
+  transition: transform .55s var(--ease-in-out); transition-delay: calc(var(--i) * 18ms);
+}
+.roll-host:hover .roll .ch, .roll-host:focus-visible .roll .ch { transform: translateY(-1.15em); }
+.roll-host:hover .roll .ch { color: inherit; }
+.head__nav a:hover, .dock__links a:hover { color: var(--accent-ink); }
+.head__nav a, .dock__links a { transition: color .45s; }
+
+/* ============ The yin-yang ============ */
+.yy { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; min-width: 44px; justify-content: center; border-radius: 50%; }
+.yy__mark { width: 22px; height: 22px; overflow: visible; }
+.yy__spin { transform-origin: 20px 20px; transition: transform .9s cubic-bezier(.6, -.2, .25, 1.25); }
+.yy__light { fill: var(--bg); }
+.yy__dark { fill: var(--text); }
+.yy__dot--d { fill: var(--bg); }
+.yy__dot--l { fill: var(--accent); transition: fill .6s; }
+.yy__ring { fill: none; stroke: var(--text); stroke-width: 1.6; }
+[data-theme='dark'] .yy__spin { transform: rotate(180deg); }
+[data-theme='dark'] .yy__dot--l { fill: var(--accent); }
+.yy:hover .yy__spin { transform: rotate(40deg); }
+[data-theme='dark'] .yy:hover .yy__spin { transform: rotate(220deg); }
+.yy:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+.yy__label { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+.head__theme { margin-left: -8px; }
+
+/* ============ The bars (phones) ============ */
+.bars { display: none; position: relative; width: 56px; height: 44px; margin-top: 2px; }
+.bars span { position: absolute; left: 10px; right: 10px; height: 1.5px; background: currentColor; transition: transform .45s var(--ease-in-out), top .45s var(--ease-in-out); }
+.bars span:first-child { top: 16px; }
+.bars span:last-child { top: 26px; }
+.bars:hover span:last-child { transform: scaleX(.6); transform-origin: right; }
+.bars.is-x span:first-child { top: 21px; transform: rotate(22deg); }
+.bars.is-x span:last-child { top: 21px; transform: rotate(-22deg); }
+
+/* ============ The dock ============ */
+.dock {
+  position: fixed; top: clamp(14px, 2.2vw, 28px); right: var(--gutter); z-index: 40;
+  display: flex; align-items: center; height: 52px; padding: 0 8px 0 24px; border-radius: 100px;
+  color: var(--text); background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 14px 36px -16px rgba(74, 52, 18, .35);
+  opacity: 0; transform: translateY(-16px); pointer-events: none;
+  transition: opacity .45s var(--ease-out), transform .6s var(--ease-out);
+}
+.dock.is-in { opacity: 1; transform: none; pointer-events: auto; }
+.dock__links { display: grid; grid-template-columns: 0fr; transition: grid-template-columns .65s var(--ease-out); }
+.dock.is-open .dock__links { grid-template-columns: 1fr; }
+.dock__links > div { overflow: hidden; display: flex; align-items: center; gap: clamp(20px, 2.2vw, 32px); white-space: nowrap; }
+.dock__links a { opacity: 0; transform: translateX(14px); transition: opacity .3s, transform .5s var(--ease-out), color .45s; }
+.dock__links a:last-child { margin-right: clamp(18px, 2vw, 28px); }
+.dock.is-open .dock__links a { opacity: 1; transform: none; transition-delay: calc(.15s + (4 - var(--i)) * 50ms); }
+.dock__theme { margin-right: 4px; }
+.dock__btn { display: inline-flex; align-items: center; gap: 14px; min-height: 44px; padding: 0 14px 0 6px; font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+.dock__say { display: grid; overflow: hidden; }
+.dock__say > span { grid-area: 1 / 1; transition: transform .5s var(--ease-out); }
+.dock__say .c { transform: translateY(110%); }
+.dock.is-open .dock__say .m { transform: translateY(-110%); }
+.dock.is-open .dock__say .c { transform: none; }
+.dock__ic { position: relative; width: 24px; height: 12px; }
+.dock__ic i { position: absolute; left: 0; right: 0; height: 1.5px; background: currentColor; transition: transform .45s var(--ease-out), top .45s var(--ease-out); }
+.dock__ic i:first-child { top: 1px; }
+.dock__ic i:last-child { top: 10px; }
+.dock.is-open .dock__ic i:first-child { top: 5.5px; transform: rotate(22deg); }
+.dock.is-open .dock__ic i:last-child { top: 5.5px; transform: rotate(-22deg); }
+.dock__btn:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; border-radius: 100px; }
+
+/* ============ Full-screen menu (phones) ============ */
+.menu {
+  position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text);
+  padding: clamp(18px, 3vw, 44px) var(--gutter) calc(24px + env(safe-area-inset-bottom));
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.menu[hidden] { display: none; }
+.menu__top { display: flex; justify-content: space-between; align-items: flex-start; }
+.menu__top .bars { display: block; }
+.menu nav { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 32px 0; }
+.menu li { border-top: 1px solid var(--line); overflow: hidden; }
+.menu li:last-child { border-bottom: 1px solid var(--line); }
+.menu nav a {
+  display: flex; align-items: baseline; gap: 18px; padding: .2em 0; text-decoration: none;
+  font-family: var(--font-display); font-weight: var(--wght-display); text-transform: uppercase;
+  font-size: clamp(32px, min(9vw, 8vh), 80px); line-height: 1.1; letter-spacing: -.01em;
+  animation: menu-in .7s var(--ease-out) both; animation-delay: calc(var(--i) * 55ms);
+}
+.menu nav a small { font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: .1em; color: var(--text-soft); min-width: 2.2em; }
+.menu nav a[aria-current] { color: var(--accent-ink); }
+.menu__foot { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.menu__links { display: flex; flex-wrap: wrap; gap: 10px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 100px; text-decoration: none; font-size: 14px; }
+.pill i { font-style: normal; }
+.pill.ph { border-style: dashed; color: var(--text-faint); }
+@keyframes menu-in { from { transform: translateY(100%); } to { transform: none; } }
+
+@media (max-width: 860px) {
+  .head__nav { display: none; }
+  .bars { display: block; }
+  .dock { height: 48px; padding: 0 4px 0 12px; }
+  .dock__links { display: none; }
+}

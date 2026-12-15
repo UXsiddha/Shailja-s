@@ -1,0 +1,92 @@
+/* =============================================================
+   DESIGN TOKENS
+   Colour: warm off-white · near-black · four pastel surfaces (lavender, peach,
+           pale green, icy blue) · a periwinkle accent for small details.
+   Breakpoints (used in media queries): mobile ≤ 760 · tablet ≤ 980 · desktop ≥ 1320
+   ============================================================= */
+:root {
+  /* colour */
+  --bg: #F8F7F4;          /* warm off-white */
+  --paper: #FCFBF9;
+  --surface: #FFFFFF;
+  /* one lavender ramp — every lavender on the site comes from these four steps */
+  --lav-50: #F1EFFA;
+  --lav-100: #E4E1F7;
+  --lav-200: #C9C7F2;
+  --lav-300: #B7B3EE;
+  --lilac: var(--lav-50);       /* panels */
+  --lav: var(--lav-200);        /* environment (themed) */
+  --lav-2: var(--lav-300);
+  --lav-fixed: var(--lav-200);  /* lavender surfaces carrying charcoal text — not themed */
+  --lav-fixed-2: var(--lav-300);
+  --peri: #8C93F0;        /* periwinkle — accent fills */
+  --peri-ink: #4D53C4;    /* periwinkle for text/icons on light (AA) */
+  --ink: #202020;         /* near-black */
+  --ink-2: #474644;
+  --muted: #6B6966;       /* muted grey — 5.2:1 on --bg */
+  --warm: #E8E1D5;        /* natural warm neutral */
+  --butter: #F5E3A0;
+  --pink: #F3C3D5;
+  --line: rgba(32, 32, 32, .1);
+  /* pastel surfaces — one per project / panel; text on them is always --ink */
+  --pastel-lav: #F0EDFA;
+  --pastel-peach: #FFF0E6;
+  --pastel-green: #EDF5E8;
+  --pastel-blue: #EAF2FA;
+  --pastel-lav-2: #E3DEF6;     /* one step deeper, for layered shapes on the surface */
+  --pastel-peach-2: #FCE1CF;
+  --pastel-green-2: #DCEBD3;
+  --pastel-blue-2: #D7E6F4;
+  --on-dark: #F1EFF8;
+  --on-dark-2: #B9B6CC;
+
+  /* type — one scale; nothing on the site sets a size outside it */
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Geist", system-ui, -apple-system, sans-serif;
+  --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  --hand: "Caveat", "Segoe Print", cursive;
+  --fs-12: 12px;   /* mono meta, captions */
+  --fs-14: 14px;   /* UI: nav, tags, small labels */
+  --fs-16: 16px;   /* body, buttons */
+  --fs-18: 18px;   /* lead body */
+  --fs-20: 20px;   /* list headings */
+  --fs-24: 24px;   /* card titles */
+  --fs-h3: clamp(24px, 2.4vw, 34px);
+  --fs-h2: clamp(32px, 4.2vw, 60px);
+  --fs-h1: clamp(44px, 6vw, 92px);
+  --fs-display: clamp(52px, 7.6vw, 124px);
+  --fs-mega: clamp(120px, 27vw, 420px);
+  /* aliases kept for older rules */
+  --fs-lead: var(--fs-18); --fs-body: var(--fs-16); --fs-caption: var(--fs-12); --fs-mono: var(--fs-12);
+  /* tracking: tight only for large type, zero below 24px */
+  --track-mega: -.06em;
+  --track-display: -.05em;
+  --track-heading: -.035em;
+  --track-title: -.02em;
+
+  /* space + layout */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --section: clamp(96px, 12vw, 176px);
+  --pad: clamp(16px, 3.4vw, 48px);
+  --max: 1320px;
+  /* radius — controls 12, cards 16, panels 24; inner = outer − padding */
+  --r-xs: 4px; --r-sm: 8px; --r-ctl: 12px; --r-md: 16px; --r-lg: 24px; --r-device: 32px;
+
+  /* motion */
+  /* motion — one curve; short for feedback, longer for things that enter */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --dur-press: .12s;   /* press scale */
+  --dur-fast: .2s;     /* hover colour / surface */
+  --dur-base: .4s;     /* menus, toggles, small state changes */
+  --dur-enter: .7s;    /* entrances, reveals */
+  --dur-scene: 1.2s;   /* theme / scene fades */
+  color-scheme: light;
+}
+:root[data-theme="night"] {
+  --bg: #17161F; --paper: #1D1C27; --surface: #23222E; --lilac: #23213A; --lav: #2B2858; --lav-2: #36326A;
+  --peri-ink: #A9AEFF; --ink: #EEECF6;
+  --pastel-lav: #26233A; --pastel-peach: #33261F; --pastel-green: #212B22; --pastel-blue: #1E2833;
+  --pastel-lav-2: #312D4A; --pastel-peach-2: #3F2F26; --pastel-green-2: #2A372B; --pastel-blue-2: #263342;
+  --ink-2: #CFCCE0; --muted: #9C99B0; --warm: #2A2733; --line: rgba(255,255,255,.1);
+  color-scheme: dark;
+}

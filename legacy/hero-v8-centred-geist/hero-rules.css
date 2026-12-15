@@ -1,0 +1,43 @@
+.home { background: transparent; }   /* the body carries the colour, so the background light shows (0065) */
+
+/* -------------------------------- hero -------------------------------- */
+.hx { position: relative; min-height: 100svh; display: grid; place-items: center; padding: calc(96px + 2vh) var(--hp) 64px; text-align: center; overflow: clip; }
+.hx__inner { width: min(100%, 1280px); transform-origin: 50% 30%; will-change: transform, opacity; }
+/* size from width AND height, so five lines + the support line + the CTA fit one screen at 1280×800 and 1024×768 */
+.hx__title { margin: 0 auto; font: 500 clamp(40px, min(7.3vw, 11.2vh), 124px)/1.02 var(--display); letter-spacing: -.05em; color: var(--ink); text-wrap: balance; }
+.hx__br { display: inline; }
+.hx__g { white-space: nowrap; }
+/* each word rises from behind its own mask, a gentle wave (0.035 s apart) once the splash has gone */
+.hx__m { display: inline-block; overflow: clip; overflow-clip-margin: .02em; padding: 0 .02em .14em; margin-bottom: -.14em; vertical-align: top; }
+.hx__w { display: inline-block; translate: 0 105%; }
+.hx.is-ready .hx__w { translate: 0 0; transition: translate 1s cubic-bezier(.2, .9, .25, 1) calc(var(--d) * 35ms + 100ms); }
+.hx__ill { display: inline-block; vertical-align: top; scale: .6; opacity: 0; }
+.hx.is-ready .hx__ill { scale: 1; opacity: 1; transition: scale .9s cubic-bezier(.3, 1.6, .5, 1) calc(var(--d) * 35ms + 450ms), opacity .4s ease calc(var(--d) * 35ms + 450ms); }
+.hx__sub { margin: clamp(22px, 3.2vh, 36px) auto 0; max-width: 36ch; font: 400 clamp(17px, 1.35vw, 20px)/1.55 var(--sans); color: var(--ink-2); opacity: 0; translate: 0 12px; }
+.hx__actions { margin-top: clamp(22px, 3.4vh, 36px); display: flex; justify-content: center; align-items: center; gap: 12px 28px; flex-wrap: wrap; opacity: 0; translate: 0 12px; }
+.hx.is-ready .hx__sub, .hx.is-ready .hx__actions { opacity: 1; translate: 0 0; transition: opacity .8s ease 1.05s, translate .9s cubic-bezier(.2, .9, .25, 1) 1.05s; }
+.hx.is-ready .hx__actions { transition-delay: 1.18s; }
+.hx__cta { border-radius: 999px; }
+.hx__cta svg { transition: translate .35s cubic-bezier(.3, 1.6, .5, 1); }
+.hx__cta:hover svg { translate: 0 3px; }
+.hx__link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font: 500 16px/1 var(--sans); color: var(--ink); text-decoration: none; }
+.hx__link span, .hx__link { background: linear-gradient(currentColor, currentColor) 0 calc(100% - 10px) / 0 1px no-repeat; transition: background-size .35s ease; }
+.hx__link:hover { background-size: calc(100% - 22px) 1px; }
+.hx__link svg { transition: translate .35s cubic-bezier(.3, 1.6, .5, 1); }
+.hx__link:hover svg { translate: 3px 0; }
+
+/* inline illustrations: a fixed em box each; everything inside is absolutely placed and moves by transform */
+.ill { position: relative; display: inline-block; vertical-align: -.16em; margin: 0 .04em; }
+.ill .obj-btn { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.ill .obj-btn > svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; overflow: visible; filter: drop-shadow(0 .05em .05em rgba(30, 29, 43, .14)) drop-shadow(0 .14em .16em rgba(30, 29, 43, .12)); }
+.ill--rio   { width: .86em; height: 1.12em; vertical-align: -.22em; margin-right: -.06em; }
+.ill--lamp  { width: .72em; height: 1.12em; vertical-align: -.2em; }
+.ill--mug   { width: .92em; height: 1em; vertical-align: -.16em; }
+.ill--tools { width: 1.62em; height: .86em; vertical-align: -.08em; }
+
+/* Rio: hover = a head tilt, ears, a blink, the tail wags; and a blink of his own now and then */
+.ill--rio .rio > svg { transform-origin: 50% 90%; transition: rotate .5s cubic-bezier(.3, 1.6, .5, 1), translate .5s cubic-bezier(.3, 1.6, .5, 1); }
+.rio__tail { transform-box: fill-box; transform-origin: 0% 100%; }
+.rio__eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: rio-blink 7.5s ease-in-out infinite 3s; }
+@keyframes rio-blink { 0%, 95%, 100% { scale: 1 1; } 96.5% { scale: 1 .1; } }
+@media (hover: hover) {

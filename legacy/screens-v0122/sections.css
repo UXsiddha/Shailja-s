@@ -1,0 +1,116 @@
+/* The sections after the hero (0122), after spencergabor.work: centred titles in the hero's ink, a
+   curved carousel, a tilted grid of tiles on soft shadows, and a sage contact block. */
+:root { --shadow: 0 30px 60px -28px rgba(18, 64, 55, .38), 0 8px 18px -10px rgba(18, 64, 55, .18); }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+/* ============ Section titles ============ */
+.ttl { text-align: center; padding: 0 6vw; }
+.ttl__h { margin: 0; font: 600 clamp(40px, 5.4vw, 84px)/1 var(--display); letter-spacing: -.02em; color: var(--ink); }
+.ttl__w { display: inline-block; white-space: nowrap; }
+.ttl__w + .ttl__w { margin-left: .25em; }
+.ttl__c { display: inline-block; transform-origin: 50% 100%; }
+.ttl__sub { margin-top: 12px; font: 400 clamp(11px, .9vw, 13px)/1.6 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+
+/* ============ Glitch icons (in the hero's second line) ============ */
+.hero__role { white-space: nowrap; }
+.gl { position: relative; display: inline-block; width: .78em; height: .78em; margin: 0 .06em 0 .2em; vertical-align: -.04em; }
+.gl svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.gl__main { color: var(--ink); animation: gl-main 3.6s steps(1) var(--d) infinite; }
+.gl__a { color: #F6B81C; opacity: 0; animation: gl-a 3.6s steps(1) var(--d) infinite; }
+.gl__b { color: #3D8FE0; opacity: 0; animation: gl-b 3.6s steps(1) var(--d) infinite; }
+@keyframes gl-main {
+  0%, 84%, 100% { translate: 0 0; clip-path: inset(0 0 0 0); }
+  86% { translate: 2px 0; clip-path: inset(0 0 45% 0); }
+  88% { translate: -2px 1px; clip-path: inset(40% 0 0 0); }
+  90% { translate: 1px -1px; clip-path: inset(15% 0 25% 0); }
+  92% { translate: 0 0; clip-path: inset(0 0 0 0); }
+}
+@keyframes gl-a {
+  0%, 84%, 94%, 100% { opacity: 0; translate: 0 0; clip-path: inset(0 0 0 0); }
+  85% { opacity: 1; translate: -4px 1px; clip-path: inset(8% 0 62% 0); }
+  87% { opacity: 1; translate: 3px -1px; clip-path: inset(52% 0 18% 0); }
+  89% { opacity: 1; translate: -2px 0; clip-path: inset(28% 0 44% 0); }
+  91% { opacity: 1; translate: 3px 1px; clip-path: inset(70% 0 4% 0); }
+}
+@keyframes gl-b {
+  0%, 84%, 94%, 100% { opacity: 0; translate: 0 0; clip-path: inset(0 0 0 0); }
+  85% { opacity: 1; translate: 4px -1px; clip-path: inset(60% 0 12% 0); }
+  87% { opacity: 1; translate: -3px 1px; clip-path: inset(14% 0 58% 0); }
+  89% { opacity: 1; translate: 2px 0; clip-path: inset(40% 0 30% 0); }
+  91% { opacity: 1; translate: -3px -1px; clip-path: inset(2% 0 76% 0); }
+}
+/* the idle motion between glitches: the pen nods, the code blinks, the bulb's rays pulse */
+.gl--design .gl__main { transform-origin: 50% 60%; animation: gl-main 3.6s steps(1) var(--d) infinite, gl-nod 3.6s ease-in-out var(--d) infinite; }
+@keyframes gl-nod { 0%, 100% { rotate: -8deg; } 50% { rotate: 8deg; } }
+.gl--code .gl__main path:last-child { animation: gl-blink 1.2s steps(1) infinite; }
+@keyframes gl-blink { 50% { opacity: 0; } }
+.gl__rays { animation: gl-rays 1.8s ease-in-out infinite; transform-origin: 12px 11px; }
+@keyframes gl-rays { 0%, 100% { opacity: .25; scale: .85; } 50% { opacity: 1; scale: 1.05; } }
+@media (prefers-reduced-motion: reduce) {
+  .gl svg, .gl path, .gl__rays { animation: none !important; }
+}
+
+/* ============ Featured work: the curved carousel ============ */
+/* the card size also follows the screen height, so the arc and its pill fit in one view */
+.feat { --card: clamp(230px, min(30vw, 52vh), 460px); padding: clamp(80px, 12vh, 140px) 0 clamp(60px, 10vh, 110px); overflow: hidden; }
+.arc { position: relative; height: calc(var(--card) * 1.2); margin-top: clamp(30px, 5vh, 56px); outline: none; touch-action: pan-y; user-select: none; }
+.arc:focus-visible { outline: 2px solid var(--ink); outline-offset: 8px; border-radius: 12px; }
+.arc__slot {
+  position: absolute; left: 50%; top: 0; width: var(--card); margin-left: calc(var(--card) / -2);
+  transform: translateX(calc(var(--d) * var(--card) * 1.3)) translateY(calc(var(--ad) * var(--card) * .2)) rotate(calc(var(--d) * 15deg)) scale(calc(1 - var(--ad) * .06));
+  transition: transform 1s cubic-bezier(.16, 1, .3, 1), opacity .6s;
+}
+.arc__slot.is-away { opacity: 0; pointer-events: none; transition: transform 1s cubic-bezier(.16, 1, .3, 1), opacity .3s; }
+.arc__card {
+  display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: #EEF0EA;
+  box-shadow: var(--shadow); cursor: pointer; transition: translate .5s var(--ease-out), box-shadow .5s;
+}
+.arc__card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.arc__slot:not(.is-centre) .arc__card:hover { translate: 0 -10px; }
+.is-centre .arc__card:hover { translate: 0 -6px; box-shadow: 0 40px 70px -30px rgba(18, 64, 55, .45), 0 10px 22px -12px rgba(18, 64, 55, .2); }
+.arc__card:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
+div.arc__card { cursor: grab; }
+.feat__pill {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: 88vw; margin: 0 auto;
+  padding: 10px 20px; border-radius: 999px; background: var(--sage); color: var(--ink); text-align: center;
+}
+.feat__name { font: 500 13px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.feat__meta { font: 400 11px/1.3 var(--mono); letter-spacing: .04em; color: var(--ink-soft); }
+
+/* ============ Inside the work: the tile grid ============ */
+.scr { padding: clamp(80px, 12vh, 140px) 0 clamp(120px, 18vh, 200px); overflow: hidden; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 8vw, 130px); width: min(1040px, 86vw); margin: clamp(48px, 8vh, 90px) auto 0; perspective: 1200px; }
+.tiles__col { display: flex; flex-direction: column; gap: clamp(28px, 8vw, 130px); }
+.tile {
+  --rx: 0deg; --ry: 0deg; position: relative; display: block; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #EEF0EA;
+  box-shadow: var(--shadow); transform: rotate(var(--t)) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform .5s var(--ease-out), box-shadow .5s, scale .5s var(--ease-out); color: var(--ink);
+}
+.tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile:hover { --t: 0deg; scale: 1.05; box-shadow: 0 44px 70px -30px rgba(18, 64, 55, .5), 0 12px 24px -12px rgba(18, 64, 55, .2); }
+.tile__tag {
+  position: absolute; left: 50%; bottom: 10px; translate: -50% 8px; opacity: 0; white-space: nowrap; padding: 6px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, .92); font: 500 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  transition: opacity .3s, translate .4s var(--ease-out);
+}
+.tile:hover .tile__tag, .tile:focus-visible .tile__tag { opacity: 1; translate: -50% 0; }
+.tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
+@media (max-width: 760px) {
+  .tiles { gap: 16px; width: 92vw; }
+  .tiles__col { gap: 16px; }
+  .tile__tag { display: none; }
+}
+
+/* ============ Contact ============ */
+.end { background: var(--sage); color: var(--ink); padding: clamp(60px, 10vh, 110px) 4vw 28px; overflow: hidden; text-align: center; }
+.end__word {
+  margin: 0; font: 600 clamp(90px, 24vw, 420px)/.9 var(--display); letter-spacing: -.04em; color: #fff;
+  transform-origin: 50% 100%; padding-bottom: .04em;
+}
+.end__ways { list-style: none; margin: clamp(24px, 4vh, 44px) 0 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; font: 400 13px/1.4 var(--mono); letter-spacing: .06em; }
+.end__way { display: flex; gap: 14px; align-items: baseline; }
+.end__label { text-transform: uppercase; color: var(--ink-soft); }
+.end__way a { color: var(--ink); }
+.ph { color: var(--ink-soft); text-decoration: underline dashed; text-underline-offset: 4px; }
+.end__rights { margin-top: clamp(40px, 7vh, 70px); font: 400 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .85); }

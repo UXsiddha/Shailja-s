@@ -1,0 +1,109 @@
+/* The pixel world in light (0132), after sanskritipamnani.vercel.app: a warm off white page, near black
+   type in Inter, a chunky rounded display (Bricolage Grotesque) for the sticker headline and section
+   titles, soft colour chips, pastel pixel art of our own. Glass stays for the nav and the experience
+   cards (0130). The About book is dark, in Instrument Serif. No monospaced type (owner's rule). */
+:root {
+  --bg: #FAF8F2;
+  --ink: #1B1B18;
+  --slate: #66675F;
+  --mute: #9A9A90;
+  --peach: #FFD494;
+  --pink: #F2A9AE;
+  --sticker: #EE9AA0;
+  --leaf: #6E8F3A;
+  --chip-pink: #F9DADB;
+  --chip-peach: #FCE5C2;
+  --chip-green: #E1F0CC;
+  --chip-blue: #DCE9F7;
+  --line: rgba(27, 27, 24, .1);
+  --glass-edge: rgba(255, 255, 255, .85);
+  --sans: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --display: 'Bricolage Grotesque', 'Inter', sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+html.is-dark, html.is-dark body { background: #050506; color: #F2F0EB; color-scheme: dark; }
+body { font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden; }
+p { margin: 0; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+button { font: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+html.is-bending body { pointer-events: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.page { position: relative; z-index: 2; }
+
+/* ============ Glass (nav, experience cards) ============ */
+.glass {
+  position: relative;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .5));
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: 0 24px 50px -30px rgba(60, 50, 30, .3), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: rgba(255, 255, 255, .94); } }
+@media (prefers-reduced-transparency: reduce) { .glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ============ Speech bubbles (hers) ============ */
+.bubble {
+  position: absolute; z-index: 3; width: max-content; max-width: 240px; padding: 12px 16px; border-radius: 16px;
+  background: #fff; color: var(--ink); font: 500 15px/1.4 var(--sans);
+  box-shadow: 0 0 0 2px var(--ink), 4px 4px 0 2px var(--ink);
+}
+.bubble::after { content: ''; position: absolute; width: 12px; height: 12px; background: #fff; box-shadow: 2px 2px 0 0 var(--ink); }
+.bubble--hero { right: 62%; bottom: 74%; border-bottom-right-radius: 4px; }
+.bubble--hero::after { right: -6px; bottom: 10px; rotate: -45deg; }
+.bubble--left { right: 58%; bottom: 62%; border-bottom-right-radius: 4px; }
+.bubble--left::after { right: -6px; bottom: 12px; rotate: -45deg; }
+.bubble--down { left: 50%; bottom: 100%; translate: -50% -14px; min-width: 120px; min-height: 46px; opacity: 0; transition: opacity .3s; }
+.bubble--down.is-on { opacity: 1; }
+.bubble--down::after { left: 50%; bottom: -6px; translate: -50% 0; rotate: 45deg; }
+
+/* ============ Hero ============ */
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; display: grid; place-items: center; }
+.sky { position: absolute; inset: 0; pointer-events: none; }
+.sky__cloud { position: absolute; display: block; translate: -50% 0; }
+.sky__sun { position: absolute; left: 64%; top: 20%; width: 90px; height: 90px; display: block; }
+.hero__copy { position: relative; z-index: 2; text-align: center; padding: 0 6vw; margin-top: -6vh; }
+.hero__title { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 18px; outline: none; }
+.hero__hello { min-height: 1.2em; font: 600 clamp(26px, 3vw, 42px)/1.2 var(--sans); letter-spacing: -.02em; color: #E9B266; }
+.hero__caret { display: inline-block; width: 3px; height: 1em; margin-left: 4px; vertical-align: -.12em; background: currentColor; animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.hero__sticker {
+  display: inline-block; padding: .08em .42em .14em; border-radius: 14px; background: var(--sticker); color: #fff;
+  font: 800 clamp(52px, 8vw, 128px)/1 var(--display); letter-spacing: -.02em;
+  box-shadow: 0 6px 0 rgba(160, 70, 78, .25); rotate: -2deg; scale: 0; opacity: 0;
+  transition: scale .7s cubic-bezier(.34, 1.56, .64, 1), opacity .3s;
+}
+.hero__tag { margin-top: 22px; font: 700 clamp(20px, 2.4vw, 36px)/1.15 var(--display); color: var(--leaf); letter-spacing: -.01em; opacity: 0; translate: 0 16px; transition: opacity .8s var(--ease-out), translate 1s var(--ease-out); }
+.hero.stage-2 .hero__sticker, .hero.stage-3 .hero__sticker { scale: 1; opacity: 1; }
+.hero.stage-3 .hero__tag { opacity: 1; translate: 0 0; }
+/* grass along the bottom: columns of pixel cells */
+.grass { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 120px; display: flex; align-items: flex-end; pointer-events: none; }
+.grass__col { flex: 1; display: flex; flex-direction: column-reverse; will-change: transform; }
+.grass__col i { display: block; height: 14px; }
+.grass__col .grass__flower { height: 10px; width: 60%; margin: 0 auto 2px; order: 99; }
+.grass__col i:not(.grass__flower) { order: 0; }
+/* her, peeking out of the grass */
+.hero__me { position: absolute; right: 13%; bottom: 40px; z-index: 2; width: 170px; height: 170px; }
+.hero__meBtn { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50% 50% 0 0; }
+.hero__meBtn img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; user-select: none; -webkit-user-drag: none; }
+.hero__me .bubble { opacity: 0; transition: opacity .5s 1.4s; }
+.hero.stage-3 .hero__me .bubble { opacity: 1; }
+@media (max-width: 760px) {
+  .sky__sun { left: 74%; top: 14%; width: 60px; height: 60px; }
+  .hero__me { right: 4%; width: 120px; height: 120px; bottom: 34px; }
+  .bubble--hero { right: 70%; max-width: 170px; font-size: 13.5px; }
+  .grass { height: 96px; } .grass__col i { height: 11px; }
+  .hero__sticker { border-radius: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__caret { animation: none; }
+  .hero__sticker, .hero__tag, .hero__me .bubble { scale: 1; opacity: 1; translate: none; transition: none; }
+}

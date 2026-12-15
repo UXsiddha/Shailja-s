@@ -1,0 +1,133 @@
+/* ============ About: a walk into Purana Qila, to the board on the mosque's wall (see About.tsx) ============ */
+.about { position: relative; padding: 0 0 8vh; }
+.qila-run { position: relative; }
+
+/* ---- the walk: photographs with their skies cut out, under the page's live sky ---- */
+.qgate { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+.qp { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.qp__in { position: absolute; inset: 0; will-change: transform; }
+.qp img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; display: block; user-select: none; }
+.qp--corridor { z-index: 1; }
+.qp--wall { z-index: 2; }   /* above the corridor: it fades in at the corridor's end */
+.qp--gate { z-index: 2; }
+/* the qila and what's beyond its doorway, rising together out of the clouds */
+.qrise { position: absolute; inset: 0; z-index: 1; will-change: transform; }
+.qbehind { position: absolute; inset: 0; z-index: 0; background: linear-gradient(#140805, #2E170F 60%, #3A1F14); }   /* the dark of the gate's passage */
+/* the light at the corridor's far end, which gives way to the wall */
+.qp__glow { position: absolute; inset: 0; z-index: 3; pointer-events: none; visibility: hidden; will-change: transform, opacity;
+  background: radial-gradient(circle at var(--vx, 50%) var(--vy, 50%), rgba(255, 236, 200, 1) 0, rgba(255, 214, 160, .85) 9%, rgba(255, 190, 120, .35) 24%, rgba(255, 180, 110, 0) 46%); }
+/* the bank of cloud in front of the qila's base */
+/* the cloud band: its tops (about half way down the render, lowest in the middle) meet the fort's
+   cloud line (--cloud-y, set by the framing in About.tsx), so the facade and its doorway stay clear */
+.qgate { --bank-h: 66vh; }
+.qbank { position: absolute; left: -4%; right: -4%; top: calc(var(--cloud-y, 80vh) - var(--bank-h) * .54); height: var(--bank-h); z-index: 3; pointer-events: none; will-change: transform, opacity; }
+/* a soft haze at the fort's foot, between the stone and the clouds */
+.qhaze { position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; top: calc(var(--cloud-y, 80vh) - var(--fort-h, 50vh) * .32); height: calc(var(--fort-h, 50vh) * .4);
+  background: linear-gradient(rgba(214, 202, 240, 0), rgba(214, 202, 240, .34) 70%, rgba(214, 202, 240, .5)); }
+.theme-dark .qhaze { background: linear-gradient(rgba(96, 84, 160, 0), rgba(96, 84, 160, .3) 70%, rgba(96, 84, 160, .45)); }
+/* clouds billowing up both flanks: each centred on the fort's outer edge (hiding where the
+   photograph ends), reaching well short of the gateway */
+.qwisp { position: absolute; z-index: 3; pointer-events: none; will-change: transform, opacity;
+  width: calc(var(--fort-w, 80vw) * .46); height: calc(var(--fort-h, 50vh) * 1.12);
+  top: calc(var(--cloud-y, 80vh) - var(--fort-h, 50vh) * .98);
+  background: url(/assets/qila/cloudbank.webp) 30% 92% / 300% auto no-repeat;
+  -webkit-mask: radial-gradient(ellipse 50% 58% at 50% 64%, #000 42%, rgba(0, 0, 0, .7) 58%, transparent 76%);
+          mask: radial-gradient(ellipse 50% 58% at 50% 64%, #000 42%, rgba(0, 0, 0, .7) 58%, transparent 76%); }
+.qwisp--l { left: calc(var(--fort-l, 10vw) - var(--fort-w, 80vw) * .23); }
+.qwisp--r { left: calc(var(--fort-l, 10vw) + var(--fort-w, 80vw) * .77); background-position: 75% 92%; }
+.theme-dark .qwisp { background-image: url(/assets/qila/cloudbank-night.webp); }
+.qbank img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.qbank__night { display: none !important; }
+.theme-dark .qbank__day { display: none !important; }
+.theme-dark .qbank__night { display: block !important; }
+/* night: the stone dims and cools under the moon (the sky behind is the page's night sky) */
+.theme-dark .qp img { filter: brightness(.46) saturate(.72) contrast(1.06); }
+.theme-dark .qp--gate img { filter: brightness(.62) saturate(.82) sepia(.08) contrast(1.04); }   /* the fort softly lit under the moon */
+/* a soft scrim under the heading and the foot, so they read on stone */
+.qgate::before, .qgate::after { content: ''; position: absolute; left: 0; right: 0; z-index: 3; pointer-events: none; }
+.qgate::before { top: 0; height: 46%; background: linear-gradient(rgba(6, 10, 36, .42), rgba(6, 10, 36, 0)); }
+.qgate::after { bottom: 0; height: 22%; background: linear-gradient(rgba(12, 6, 4, 0), rgba(12, 6, 4, .55)); }
+.qgate__head { position: relative; z-index: 4; padding-top: clamp(88px, 13vh, 130px); display: flex; flex-direction: column; gap: clamp(14px, 2vh, 24px); color: #FFF8EE; }
+.qgate__head .seclabel, .qgate__head [class*='sec'] { color: inherit; }
+.qgate__title {
+  font-family: 'Anton', 'Geist', sans-serif; font-weight: 400; text-transform: uppercase;
+  font-size: clamp(48px, 6vw, 108px); line-height: .95; letter-spacing: -.005em; text-shadow: 0 2px 24px rgba(0, 0, 0, .35);
+}
+.qgate__foot {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; justify-content: space-between; gap: 20px;
+  padding-bottom: calc(22px + env(safe-area-inset-bottom)); font-size: 14px; color: rgba(255, 248, 238, .92);
+}
+.qgate__foot span:last-child { display: inline-flex; align-items: center; gap: 10px; }
+.qgate__foot span:last-child::after { content: ''; width: 1px; height: 26px; background: currentColor; transform-origin: top; animation: qila-hint 2.2s ease-in-out infinite; }
+@keyframes qila-hint { 0%, 100% { transform: scaleY(.3); opacity: .4; } 50% { transform: scaleY(1); opacity: 1; } }
+/* before the arch: the light falls off towards the edges, so the board is what you look at */
+.qp__focus { position: absolute; inset: 0; z-index: 3; pointer-events: none; visibility: hidden;
+  background: radial-gradient(70% 75% at 50% 56%, rgba(10, 4, 2, 0) 30%, rgba(10, 4, 2, .62)); }
+.qcredit { position: absolute; z-index: 6; right: var(--gutter); bottom: 10px; max-width: 60ch; text-align: right; font-size: 11px; line-height: 1.4; color: rgba(255, 248, 238, .7); text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.qcredit a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 248, 238, .35); text-underline-offset: 2px; }
+.qcredit a:hover { color: #FFF8EE; }
+
+/* phones and reduced motion: the wall stays put behind the board as it scrolls over it */
+.qwall { position: relative; }
+.qwall__bg { position: absolute; inset: 0; }
+.qwall__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.qwall__bg .qp__focus { visibility: visible; }
+.qwall .qwall__stage { position: relative; min-height: 100svh; }
+.qwall .qcredit { position: relative; right: auto; bottom: auto; margin: 0 auto; padding: 0 var(--gutter) 18px; text-align: center; }
+@media (max-width: 860px) { .about.is-still .qwall .aboard { margin-left: auto; margin-right: auto; } }
+
+.qwall__stage { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: clamp(70px, 9vh, 96px) var(--gutter) clamp(36px, 6vh, 64px); perspective: 2400px; }
+
+/* the board itself: board.css */
+
+/* ---- the music switch ---- */
+.tune {
+  position: fixed; left: clamp(14px, 2vw, 28px); bottom: calc(clamp(14px, 2vw, 28px) + env(safe-area-inset-bottom)); z-index: 60;
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 14px; border-radius: 100px;
+  background: rgba(28, 12, 7, .55); color: #F6EAD3; border: 1px solid rgba(242, 231, 213, .3);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-size: 14px; font-weight: 500; cursor: pointer; text-shadow: none;
+  opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity .5s, transform .5s var(--ease-out);
+}
+.tune.is-in { opacity: 1; transform: none; pointer-events: auto; }
+.tune:focus-visible { outline: 2px solid #F6EAD3; outline-offset: 3px; }
+.tune__bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.tune__bars i { width: 3px; height: 4px; border-radius: 2px; background: currentColor; }
+.tune.is-playing .tune__bars i { animation: tune 1.1s ease-in-out infinite; }
+.tune.is-playing .tune__bars i:nth-child(2) { animation-delay: -.3s; } .tune.is-playing .tune__bars i:nth-child(3) { animation-delay: -.6s; } .tune.is-playing .tune__bars i:nth-child(4) { animation-delay: -.85s; }
+@keyframes tune { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+
+/* ---- phones: the pages stack instead of opening as a spread ---- */
+@media (max-width: 860px) {
+  .qgate__foot { flex-direction: column; gap: 6px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }   /* clear of the music switch */
+  .qwall { height: auto; min-height: 100svh; }
+  .qwall__stage { position: relative; padding: 90px 16px 60px; perspective: 1600px; }
+  /* in the pinned stage the stacked pages are moved up by the scroll (About.tsx) */
+  .qgate .qcredit { left: 16px; right: 16px; bottom: 62px; text-align: center; max-width: none; }
+  .qcredit { font-size: 10.5px; }
+}
+
+/* ---- reduced motion: no walk, the board shown on the wall ---- */
+.no-motion .qgate__foot span:last-child::after, .no-motion .tune__bars i { animation: none !important; }
+
+/* ---- the threshold (direct visits to /about): the first click is the step inside, and lets the music play ---- */
+.qenter {
+  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(80% 70% at 50% 60%, rgba(20, 9, 5, .55), rgba(12, 5, 3, .86)); color: #FFF8EE; text-align: center;
+  animation: qenter-in .9s ease both;
+}
+.qenter.is-leaving { opacity: 0; transition: opacity .7s ease; pointer-events: none; }
+@keyframes qenter-in { from { opacity: 0; } }
+.qenter__box { display: grid; gap: 14px; justify-items: center; max-width: 34em; }
+.qenter__place { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; opacity: .8; }
+.qenter__title { font-family: 'Anton', 'Geist', sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(40px, 6vw, 84px); line-height: .95; }
+.qenter__note { font-size: 16px; line-height: 1.5; opacity: .86; }
+.qenter__acts { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; justify-content: center; }
+.qenter__go {
+  display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 26px; border-radius: 100px; cursor: pointer;
+  background: #FFF8EE; color: #2A140C; font-size: 16px; font-weight: 600; border: 0; transition: transform .3s var(--ease-out);
+}
+.qenter__go:hover { transform: translateY(-2px); }
+.qenter__go .tune__bars i { height: 8px; }
+.qenter__quiet { min-height: 44px; padding: 0 10px; background: none; border: 0; color: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 248, 238, .4); cursor: pointer; }
+.qenter button:focus-visible { outline: 2px solid #FFF8EE; outline-offset: 4px; }
+.no-motion .qenter { animation: none; }

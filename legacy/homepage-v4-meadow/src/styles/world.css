@@ -1,0 +1,235 @@
+/* =============================================================
+   THE WORLD — one sunset meadow from the hero to the footer
+   Foundation: OriginKit "still-sunset-meadow" (components/meadow). Its sky (rose → peach → gold),
+   block clouds, square sun and meadow green carry down the page:
+     hero        the live voxel meadow (WebGL), the statement on the sky
+     atmosphere  a fixed layer of pale sky washes that crossfade by section (ui/Atmosphere.tsx)
+     glass       Work cards, the nav, Motion's frames, Experience panels — nowhere else
+     paper       the About desk and journal, the testimonial note — physical, never glass
+     footer      the same meadow after sunset: twilight, a square moon, a voxel horizon
+   Loaded last, so it refines the component styles above it.
+   ============================================================= */
+
+/* ---------------------------- atmosphere ---------------------------- */
+body { background: var(--atmos-a2); }
+.atmos { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; --glow-k: 34%; }
+:root[data-theme="night"] .atmos { --glow-k: 9%; }
+.atmos__s { position: absolute; inset: 0; }
+.atmos__s--a { background:
+  radial-gradient(90% 60% at 88% 0%, color-mix(in srgb, var(--sky-glow) var(--glow-k), transparent), transparent 70%),
+  radial-gradient(70% 50% at 0% 100%, color-mix(in srgb, var(--cloud-rose) var(--glow-k), transparent), transparent 70%),
+  linear-gradient(180deg, var(--atmos-a1), var(--atmos-a2)); }
+.atmos__s--b { opacity: 0; background:
+  radial-gradient(80% 60% at 8% 12%, color-mix(in srgb, var(--cloud-peach) calc(var(--glow-k) * 1.6), transparent), transparent 70%),
+  radial-gradient(60% 50% at 100% 90%, color-mix(in srgb, var(--sky-hor) var(--glow-k), transparent), transparent 70%),
+  linear-gradient(180deg, var(--atmos-b1), var(--atmos-b2)); }
+.atmos__s--c { opacity: 0; background:
+  radial-gradient(80% 70% at 90% 30%, color-mix(in srgb, var(--sky-glow) calc(var(--glow-k) * 1.5), transparent), transparent 72%),
+  linear-gradient(180deg, var(--atmos-c1), var(--atmos-c2)); }
+.atmos__s--d { opacity: 0; background:
+  radial-gradient(80% 60% at 12% 85%, color-mix(in srgb, var(--cloud-rose) calc(var(--glow-k) * 1.4), transparent), transparent 72%),
+  radial-gradient(60% 50% at 92% 8%, color-mix(in srgb, #C9B6E4 var(--glow-k), transparent), transparent 70%),
+  linear-gradient(180deg, var(--atmos-d1), var(--atmos-d2)); }
+/* the sun that went down behind the hero still lights the page; it sinks as you read */
+.atmos__sun { position: absolute; right: -14vmax; top: -18vmax; width: 62vmax; aspect-ratio: 1; border-radius: 50%; will-change: transform;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--sky-glow) 40%, transparent), color-mix(in srgb, var(--sky-glow) 10%, transparent) 55%, transparent); }
+:root[data-theme="night"] .atmos__sun { background: radial-gradient(closest-side, rgba(157, 176, 240, .1), transparent); }
+
+/* ------------------------------- hero ------------------------------- */
+.hero { background: var(--sky-top); --paper: transparent; }
+:root[data-theme="night"] .hero { background: #0A0E24; }
+.hero__meadow { position: absolute; inset: 0; z-index: 0; background: linear-gradient(var(--sky-top), var(--sky-hor) 78%, #2E4410 78%); }
+:root[data-theme="night"] .hero__meadow { background: linear-gradient(#060A20, #1A2350 78%, #0B1206 78%); }
+.hero__meadow-gl { position: absolute !important; inset: 0; }
+.hero__meadow-gl canvas { opacity: 0; transition: opacity 1.4s var(--ease); }
+.hero__meadow.is-lit canvas { opacity: 1; }
+.hero__paper { z-index: 1; }
+.hero__paper::after { display: none; }   /* no paper fibres: the meadow is the ground now */
+/* the statement sits on the sky, clear of the horizon (78%); a warm haze rises off the field behind
+   its lower lines, so the role and description read even where tall flowers reach up */
+.intro::before { content: ""; position: absolute; left: -18%; right: -18%; top: 38%; bottom: -22%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--sky-hor) 78%, transparent), color-mix(in srgb, var(--sky-hor) 40%, transparent) 55%, transparent); }
+:root[data-theme="night"] .intro::before { background: radial-gradient(closest-side, rgba(10, 14, 40, .7), rgba(10, 14, 40, .3) 55%, transparent); }
+@media (min-width: 761px) {
+  .hero .intro { --intro-y: 42%; }
+  .hero .intro__title { font-size: max(44px, calc(var(--k) * 104px)); }
+}
+.intro__line-sub { font-stretch: 104%; letter-spacing: -.02em; }
+.intro__support { color: color-mix(in srgb, var(--ink) 82%, transparent); }
+/* leaving: the grass mists into the first atmosphere sheet, so the hero hands over to Work without a seam */
+.hero__fade { height: 30%; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--atmos-a1) 55%, transparent) 50%, var(--atmos-a1) 96%); }
+.hero__veil { background: var(--atmos-a1); }
+/* the cue stands in the grass: light type, a soft shadow */
+.scroll-cue__btn { color: #FFF6EC; text-shadow: 0 1px 8px rgba(20, 30, 4, .55); }
+.scroll-cue__arrow { border-color: rgba(255, 246, 236, .55); background: rgba(23, 38, 4, .18); }
+
+/* ------------------------------- glass ------------------------------- */
+.glass, .wcard, .xp__body, .nav__bar {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, .04) 42%), var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%); backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+  border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow); }
+:root[data-theme="night"] :is(.glass, .wcard, .xp__body, .nav__bar) {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 42%), var(--glass); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .wcard, .xp__body, .nav__bar { background: var(--glass-strong); }
+}
+
+/* nav: the one glass element that is always on screen */
+.nav__bar { --glass-blur: 18px; background: linear-gradient(160deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .1) 60%), var(--glass-strong); }
+:root[data-theme="night"] .nav__bar { background: var(--glass-strong); }
+.nav.is-scrolled .nav__bar { box-shadow: var(--glass-shadow); }
+
+/* block clouds — the meadow's sky in flat blocks. Behind the glass they are what the blur works with. */
+.wsky { position: absolute; display: block; width: var(--w); height: var(--h); left: var(--l, auto); right: var(--r, auto); top: var(--t); opacity: var(--o, .62); will-change: transform; }
+.wsky i { position: absolute; display: block; background: var(--c); }
+.wsky i:nth-child(1) { left: 0; right: 0; top: 42%; bottom: 0; }
+.wsky i:nth-child(2) { left: 16%; width: 44%; top: 0; height: 46%; }
+.wsky i:nth-child(3) { left: 56%; width: 30%; top: 16%; height: 30%; }
+.wsky i:nth-child(1)::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: 0; height: 26%; background: color-mix(in srgb, var(--c) 82%, #8A4E5E); }  /* the shaded underside */
+:root[data-theme="night"] .wsky { --o: .14; }
+
+/* -------------------------------- work -------------------------------- */
+.work { padding-top: clamp(24px, 4vw, 48px); }
+.work__sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: clip; }
+.wsky--1 { --l: -3%; --t: 30%; --w: clamp(220px, 30vw, 460px); --h: clamp(64px, 8vw, 120px); --c: var(--cloud-rose); }
+.wsky--2 { --r: 2%;  --t: 34%; --w: clamp(180px, 24vw, 360px); --h: clamp(54px, 6.5vw, 96px); --c: var(--cloud-white); --o: .95; }
+.wsky--3 { --l: 26%; --t: 60%; --w: clamp(240px, 36vw, 540px); --h: clamp(70px, 9vw, 130px); --c: var(--cloud-peach); }
+.wsky--4 { --r: 8%;  --t: 80%; --w: clamp(160px, 22vw, 320px); --h: clamp(50px, 6vw, 90px); --c: var(--sky-top); --o: .6; }
+.wsky__sun { position: absolute; left: 58%; top: 46%; width: clamp(56px, 6vw, 92px); aspect-ratio: 1; background: #FFF7E8;
+  box-shadow: 0 0 80px 36px color-mix(in srgb, var(--sky-glow) 70%, transparent), 0 0 220px 90px color-mix(in srgb, var(--sky-hor) 30%, transparent); will-change: transform; }
+:root[data-theme="night"] .wsky__sun { background: #DCE2FF; opacity: .5; box-shadow: 0 0 80px 30px rgba(157, 176, 240, .25); }
+.work__title { font-weight: 600; }
+.work__title, .about__title, .journey__title, .kw__title { text-wrap: balance; }
+
+.work__grid { gap: clamp(20px, 2.4vw, 36px); }
+.work__grid > li { perspective: 1400px; }
+.wcard { --r: clamp(22px, 2vw, 30px); padding: 10px; transform-style: flat;
+  transition: translate .5s var(--ease), scale var(--dur-press) var(--ease), rotate .6s var(--ease); }
+:root:not([data-theme="night"]) .wcard { --tone: color-mix(in srgb, var(--cloud-rose) 34%, #FFF8F5); --tone-2: color-mix(in srgb, var(--cloud-rose) 55%, #FFF8F5); }
+:root:not([data-theme="night"]) .wcard--peach { --tone: color-mix(in srgb, var(--cloud-peach) 50%, #FFF8F5); --tone-2: var(--cloud-peach); }
+:root:not([data-theme="night"]) .wcard--green { --tone: color-mix(in srgb, #B9C98A 26%, #FFF8F1); --tone-2: color-mix(in srgb, #B9C98A 42%, #FFF8F1); }
+:root:not([data-theme="night"]) .wcard--blue { --tone: color-mix(in srgb, #C9C7F2 40%, #FFF8F5); --tone-2: color-mix(in srgb, #C9C7F2 60%, #FFF8F5); }
+.wcard__preview { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) inset; }
+.wcard__info { gap: 12px; }
+.wcard__label, .wcard__lede { color: var(--ink-2); }
+.wcard__status { background: rgba(255, 255, 255, .4); border-color: var(--glass-line); }
+:root[data-theme="night"] .wcard__status { background: rgba(255, 255, 255, .06); }
+/* the reflection that follows the pointer */
+.wcard__glare { position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(520px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, .34), rgba(255, 255, 255, .08) 40%, transparent 65%);
+  transition: opacity .5s var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .wcard:not(.is-static):hover { translate: 0 -8px; }
+  .wcard:not(.is-static):hover .wcard__glare { opacity: 1; }
+  .wcard:not(.is-static):hover .wcard__zoom { scale: 1.045; }
+}
+
+/* -------------------------------- about -------------------------------- */
+/* the journal's own palette (cloth, gold, paper) — the same as /about */
+.about-home { --paper: #FBF8F1; --cloth: #343869; --cloth-2: #2A2D57; --gold: #EBD3A0; --mat: #F5ECDD; position: relative; padding-block: var(--section) clamp(48px, 6vw, 96px); overflow-x: clip; }
+:root[data-theme="night"] .about-home { --mat: #2A2430; }
+.about__head { display: grid; gap: 20px; }
+@media (min-width: 980px) { .about__head { grid-template-columns: 6fr 5fr; align-items: end; gap: 64px; } }
+.about__title { margin: 0; font: italic 500 var(--fs-display)/.9 var(--display); font-stretch: 92%; letter-spacing: -.035em; max-width: 9em; }
+.about__lead { font: 500 var(--fs-h3)/1.3 var(--display); letter-spacing: var(--track-title); margin: 0; max-width: 34ch; color: var(--ink-2); text-wrap: pretty; }
+.about__body { padding: 0; }
+.about__desk { margin-top: clamp(24px, 4vw, 56px); }
+/* the desk is a physical sheet laid in the golden light: paper, a soft drop shadow, a slight skew — no glass */
+.about-home .desk::before { content: ""; position: absolute; inset: 1% max(12px, 1.4vw); z-index: -3; border-radius: 6px; rotate: -.35deg;
+  background: var(--mat); box-shadow: 0 1px 2px rgba(80, 50, 30, .08), 0 40px 80px -50px rgba(110, 60, 30, .45);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"); }
+.about__after { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-top: 24px; }
+.about__more { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); padding-bottom: 2px; }
+.about__more:hover { border-color: var(--ink); }
+@media (max-width: 820px) {
+  .about-home .desk::before { inset: 0 8px; rotate: none; }
+}
+
+/* ------------------------------ experience ------------------------------ */
+.journey__item, .journey__item:last-child { border: 0; }
+.journey__list { gap: clamp(16px, 2vw, 28px); }
+.journey__list::before { left: -28px; width: 2px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.journey__list::after { left: -28px; width: 2px; background: linear-gradient(var(--sky-top), #D9705A 60%, var(--sky-glow)); }
+.xp { position: relative; grid-template-columns: clamp(96px, 12vw, 180px) minmax(0, 1fr); gap: 0 clamp(16px, 2vw, 32px); padding: 0; align-items: start; }
+.xp__node { position: absolute; left: -35px; top: clamp(22px, 2.4vw, 34px); width: 16px; height: 16px; border-radius: 50%; background: #D9705A; box-shadow: 0 0 0 4px var(--atmos-d1), 0 0 18px 4px color-mix(in srgb, var(--sky-glow) 70%, transparent); }
+.xp__n { display: block; overflow: clip; padding-bottom: .04em; font: 600 clamp(64px, 8.4vw, 136px)/.84 var(--display); font-stretch: 108%; letter-spacing: -.06em; color: color-mix(in srgb, var(--sky-top) 45%, var(--ink)); font-variant-numeric: tabular-nums; }
+.xp__ni { display: inline-block; }
+.xp__body { --glass-blur: 14px; padding: clamp(20px, 2.4vw, 32px); border-radius: clamp(18px, 1.8vw, 24px); }
+.xp__title { font-size: clamp(26px, 2.6vw, 38px); }
+.xp__meta { margin: 0 0 14px; color: var(--muted); gap: 6px 14px; }
+.xp__text { margin: 0; }
+@media (max-width: 760px) {
+  .journey__list { margin-left: 20px; }
+  .journey__list::before, .journey__list::after { left: -20px; }
+  .xp { grid-template-columns: 1fr; gap: 8px; }
+  .xp__node { left: -27px; top: 18px; width: 14px; height: 14px; }
+  .xp__n { font-size: 64px; }
+}
+
+/* ------------------------------ testimonials ------------------------------ */
+.kw__stage::before { content: ""; position: absolute; left: -8%; top: -18%; width: 52%; aspect-ratio: 1; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--sky-glow) 46%, transparent), transparent); }
+:root[data-theme="night"] .kw__stage::before { opacity: .25; }
+/* the rest of the pile: translucent sheets, the supporting layer — the note on top stays paper */
+.kw__sheet { background: var(--glass-strong); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow); border-radius: 10px; }
+.kw__sheet--3 { background: var(--glass); }
+.tn { border-radius: 6px; }
+.tn__q { font-size: clamp(30px, 4.2vw, 62px); line-height: 1.1; letter-spacing: -.025em; max-width: 24ch; }
+.tn__mark { font-size: clamp(110px, 13vw, 200px); color: color-mix(in srgb, var(--sky-hor) 60%, transparent); }
+.tn__cut { width: 76px; }
+.kw__btn { background: var(--glass-strong); border-color: var(--glass-line); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+
+/* -------------------------------- footer -------------------------------- */
+.foot { --ink: #FBF3F0; --ink-2: #EADCE3; --muted: #CDBCCC; --line: rgba(255, 255, 255, .16); --bg: #2A2236; --peri-ink: #FFCB8C;
+  isolation: isolate; color: var(--ink); padding-top: calc(var(--section) * 1.3); margin: 0; border-radius: 0;
+  /* full bleed, and transparent at the top: the closing grows out of the atmosphere instead of sitting on it */
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--sky-top) 70%, transparent) 9%, #A07598 22%, #5C4777 42%, #33284A 70%, var(--dusk) 100%); }
+:root[data-theme="night"] .foot { background: linear-gradient(180deg, transparent 0%, #2A2140 22%, #1A152B 60%, var(--dusk) 100%); }
+.foot__sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: clip; }
+.foot__moon { position: absolute; right: 16%; top: 24%; width: clamp(36px, 4.4vw, 64px); aspect-ratio: 1; background: #F6F1FF;
+  box-shadow: 0 0 50px 16px rgba(214, 205, 255, .35), 0 0 160px 60px rgba(160, 140, 220, .18); will-change: transform; }
+.foot__stars { position: absolute; left: 0; top: 0; width: 2px; height: 2px; background: transparent; opacity: .8;
+  box-shadow: 8vw 34vh #fff, 17vw 22vh #fff, 24vw 41vh rgba(255,255,255,.7), 33vw 28vh #fff, 41vw 37vh rgba(255,255,255,.6), 52vw 25vh #fff, 58vw 46vh rgba(255,255,255,.7),
+    66vw 31vh #fff, 74vw 45vh rgba(255,255,255,.6), 88vw 36vh #fff, 93vw 50vh rgba(255,255,255,.7), 12vw 55vh rgba(255,255,255,.5), 46vw 58vh rgba(255,255,255,.5), 80vw 60vh rgba(255,255,255,.5); }
+.wsky--f1 { --r: 6%; --t: 12%; --w: clamp(160px, 20vw, 300px); --h: clamp(48px, 5.5vw, 84px); --c: #C98FA8; --o: .55; }
+.wsky--f2 { --r: 34%; --t: 40%; --w: clamp(120px, 15vw, 220px); --h: clamp(40px, 4.5vw, 66px); --c: #8B6C9E; --o: .5; }
+.foot__meadow { position: absolute; left: 0; bottom: 0; width: 100%; height: clamp(36px, 5.6vw, 84px); z-index: 2; }
+.foot__inner { z-index: 3; }
+.foot__title { max-width: 10ch; }
+.foot__support { color: var(--ink-2); max-width: 30ch; }
+.foot .btn--dark { background: var(--ink); border-color: var(--ink); color: #2A2236; }
+.foot .btn--dark:hover { background: var(--sky-glow); border-color: var(--sky-glow); color: #2A2236; }
+.magnet { display: inline-block; transition: translate .5s cubic-bezier(.2, .9, .3, 1.3); }
+.foot__cta { box-shadow: 0 18px 40px -16px rgba(255, 203, 140, .55); }
+.foot__wordmark { color: color-mix(in srgb, #fff 9%, transparent); }
+.foot__base { position: relative; z-index: 3; }
+.foot .ph { background: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(255,255,255,.06) 6px 12px); }
+
+/* ------------------------------ responsive ------------------------------ */
+@media (max-width: 760px) {
+  :root { --glass-blur: 14px; }
+  .wsky--2, .wsky--4, .wsky--f2 { display: none; }
+  .wsky--1 { --t: 12%; --w: 62vw; --h: 70px; }
+  .wsky--3 { --l: 20%; --t: 64%; --w: 70vw; --h: 80px; }
+  .wsky__sun { left: 70%; top: 40%; }
+  .atmos__sun { width: 90vmax; }
+  .foot__moon { right: 8%; top: 4%; width: 34px; }
+  .wsky--f1 { display: none; }
+}
+
+/* ------------------------- reduced transparency / motion ------------------------- */
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .wcard, .xp__body, .nav__bar, .kw__sheet, .kw__btn { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--paper); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wcard { transition-property: none; }
+  .magnet { transition: none; }
+  .hero__meadow-gl canvas { transition-duration: .3s; }
+}
+
+/* the monogram keeps a light letter in both themes (it read dark-on-dark at night) */
+.nav__mark { color: #F6EBE6; }
+
+/* paper stays paper at night: the note, the journal and the desk notes keep dark ink on their light stock */
+:root[data-theme="night"] :is(.tn, .leaf__face, .sp__page, .dnote) {
+  --ink: #202020; --ink-2: #474644; --muted: #5E5956; --line: rgba(32, 32, 32, .1); --peri-ink: #4D53C4; color: var(--ink); }

@@ -1,0 +1,10 @@
+# 0055 — Sunlit atmosphere: leaf shadows + butterflies
+
+**Context.** Brief: soft, realistic leaf shadows and a few autonomous butterflies across the site (spirit of the Aarya Shah portfolio), without touching layout, type or content.
+
+**Decision.** One fixed, additive layer (`src/components/Atmosphere.tsx`, `.atmo` in styles.css, z 57: under the lamplight and nav, pointer-events none, contain strict).
+- Leaf shadows: original procedurally grown branches (seeded), painted once to half-res canvases at two blurs. Each branch sways about its base on layered incommensurate sines (no visible loop), with random gusts, an occasional passing cloud, and crisp↔soft crossfade (leaves nearing/leaving the wall). Two clusters (top-right, bottom-left) masked toward the corners so the reading column stays clear; multiply at ~15%. Pointer moving through the foliage rustles it. Tablet/mobile: one cluster, two branches.
+- Butterflies: original SVG (brimstone, orange, pale blue), 3 desktop / 2 tablet / 2 mobile. Steering toward wander targets in the side margins, bobbing flight, per-frame flaps with glides, random perches with slow beats, each keeps to its own side (no crossings over the text column). Pointer proximity (not CSS hover) startles: faster flaps, veer away, new target, then calm down. Touch: a tap near one does the same. Flight starts after the loader. Targets and perches avoid content (text, links, buttons, images, the hero objects), and about twice a second anything resting on, or heading for, content the page has scrolled under it moves off. On phones they keep to the screen's rim (content runs edge to edge). Measured: a butterfly's centre is over content in about 4–18% of samples on desktop and about 15% on phones, all of it brief passes in flight.
+- Only transform/opacity/one custom property change per frame. Reduced motion: shadows still, two butterflies resting with open wings. Hidden in print.
+
+**Rejected.** CSS-only keyframe shadows (visibly loop); live SVG blur per frame (re-filters every frame); butterflies following the cursor.

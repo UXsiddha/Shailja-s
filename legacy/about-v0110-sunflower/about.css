@@ -1,0 +1,43 @@
+/* ============ About: from the sky down into the sunflower field (About.tsx, Field.tsx) ============ */
+.field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0; }
+.af__mist { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; visibility: hidden;
+  background: radial-gradient(120% 90% at 50% 55%, rgba(250, 246, 255, .96), rgba(226, 220, 248, .9) 55%, rgba(200, 196, 238, .78)); }
+.theme-dark .af__mist { background: radial-gradient(120% 90% at 50% 55%, rgba(120, 124, 180, .95), rgba(60, 64, 120, .9) 60%, rgba(30, 34, 80, .85)); }
+.af { position: relative; z-index: 2; color: #fff; }
+.af > :not(.field):not(.af__mist) { position: relative; z-index: 2; }
+
+.af__hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 14px; padding-top: 80px; }
+.af__hero .eyebrow--rule, .af__hero .seclabel { justify-content: center; }
+.af__title { font-family: 'Anton', 'Geist', sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(56px, 10vw, 190px); line-height: .95; text-shadow: 0 2px 40px rgba(10, 18, 58, .35); }
+.af__drop { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; color: rgba(255, 255, 255, .88); margin-top: 8px; }
+.af__drop .arrow { animation: nudge 2.4s var(--ease-io) infinite; }
+.af__fall { height: 95vh; height: 95svh; }
+
+.af__body { display: grid; gap: clamp(18px, 2.4vw, 28px); padding-bottom: clamp(80px, 14vh, 160px); max-width: 1100px; }
+.af__intro { padding: clamp(28px, 4vw, 52px); }
+.af__hi { font-family: 'Anton', 'Geist', sans-serif; text-transform: uppercase; font-size: clamp(34px, 4.6vw, 64px); line-height: 1; margin-bottom: .3em; }
+.af__line { font-size: clamp(18px, 1.8vw, 24px); line-height: 1.4; letter-spacing: -.01em; max-width: 40em; }
+.af__cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 2.4vw, 28px); }
+.af__card, .af__little { padding: clamp(22px, 2.6vw, 32px); }
+.af__card p { font-size: 16px; line-height: 1.55; color: rgba(255, 255, 255, .92); }
+.af__h { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .78); margin-bottom: 12px; }
+.af__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.af__tags li { padding: 6px 12px; border-radius: 100px; font-size: 13px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .2); }
+.af__little dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.af__little dt { font-size: 13px; color: rgba(255, 255, 255, .72); }
+.af__little dd { font-size: clamp(20px, 2vw, 26px); font-weight: 500; letter-spacing: -.02em; margin-top: 4px; }
+.af__aside { margin-top: 18px; font-size: 15px; color: rgba(255, 255, 255, .8); }
+.af__aside.ph { text-decoration-color: rgba(255, 255, 255, .45); }
+.af__ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 8px; }
+.af__hint { text-align: center; font-size: 13px; color: rgba(255, 255, 255, .78); text-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+@media (max-width: 860px) {
+  .af__cards { grid-template-columns: 1fr; }
+  .af__little dl { grid-template-columns: 1fr 1fr; }
+}
+.no-motion .af__drop .arrow { animation: none; }
+
+/* ============ the About summary on the home page ============ */
+.peek { padding-top: clamp(100px, 16vh, 180px); padding-bottom: clamp(60px, 10vh, 120px); }
+.peek__grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 80px); align-items: end; margin-top: clamp(24px, 4vh, 44px); }
+.peek__text { font-size: clamp(18px, 1.6vw, 22px); line-height: 1.5; letter-spacing: -.01em; color: rgba(255, 255, 255, .9); margin-bottom: 28px; max-width: 34em; }
+@media (max-width: 860px) { .peek__grid { grid-template-columns: 1fr; } }
