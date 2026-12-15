@@ -1,8 +1,8 @@
 /* The preloader (0135), after the sticker-type reference (motionsites.ai/design/sticker-type): cream
  * paper, a big serif percentage in the middle counting to 100 as the pictures load, and stickers popping
  * on one by one in a ring around it (our own drawings, her face, and the three project screens). At 100
- * the ring gathers into a row, which slides across and leaves her name behind it in large serif; the
- * stickers pop away; then she herself (Character.tsx, the whole figure) steps up under her name, and the
+ * the ring (which turns slowly while it fills) spirals in, fans out across where her name will be, and
+ * each sticker peels off in turn to uncover the letters of her name in large serif; then she herself (Character.tsx, the whole figure) steps up under her name, and the
  * paper lifts off the top with a bowed edge (the bend the nav uses) as she walks out to the summit of
  * the hero. Shown once per visit, on whichever page you land.
  * Transforms, opacity and clip only. Reduced motion: no preloader. Copy: content.ts → loader. */
@@ -41,7 +41,10 @@ export default function Preloader() {
     let shown = 0, done = false, killed = false;
     const ring = items.map((_, i) => ({ a: (i / N) * Math.PI * 2 - Math.PI / 2, rot: ((i * 53) % 30) - 15 }));
     const R = Math.min(innerWidth, innerHeight) * (innerWidth < 760 ? 0.32 : 0.26);
-    items.forEach((it, i) => gsap.set(it, { x: Math.cos(ring[i].a) * R, y: Math.sin(ring[i].a) * R, rotation: ring[i].rot, scale: 0 }));
+    let spin = 0, orbiting = true;
+    const place = () => items.forEach((it, i) => gsap.set(it, { x: Math.cos(ring[i].a + spin) * R, y: Math.sin(ring[i].a + spin) * R * 0.92 }));
+    items.forEach((it, i) => gsap.set(it, { rotation: ring[i].rot, scale: 0 }));
+    place();
 
     const tick = () => {
       if (killed) return;
@@ -50,6 +53,7 @@ export default function Preloader() {
       st.v += (Math.max(target, st.v) - st.v) * 0.1;
       if ((loaded >= imgs.length || late) && byTime >= 1 && st.v > 98.5) st.v = 100;
       n.textContent = String(Math.round(st.v));
+      if (orbiting) { spin += 0.0035; place(); }           // the ring turns slowly while it fills
       const k = Math.min(N, Math.floor((st.v / 100) * N + 0.2));
       while (shown < k) { gsap.to(items[shown], { scale: 1, duration: 0.55, ease: 'back.out(2.2)' }); shown++; }
       if (st.v >= 100 && !done) { done = true; finish(); }
@@ -57,23 +61,27 @@ export default function Preloader() {
     gsap.ticker.add(tick);
 
     const finish = async () => {
-      gsap.ticker.remove(tick);
-      const name = el.querySelector<HTMLElement>('.pre__name')!, nb = name.getBoundingClientRect();
-      const size = Math.min(84, innerWidth / (N + 2)), gap = size * 0.62;
+      gsap.ticker.remove(tick); orbiting = false;
+      const name = el.querySelector<HTMLElement>('.pre__name')!, letters = [...name.querySelectorAll<HTMLElement>('.pre__l')];
+      gsap.set(name, { clipPath: 'none' });
+      const nb = name.getBoundingClientRect(), mid = el.querySelector<HTMLElement>('.pre__mid')!.getBoundingClientRect();
+      const left = nb.left - mid.left, width = nb.width;
       const tl = gsap.timeline();
-      // the counter goes; the ring gathers into a row just left of the name
-      tl.to('.pre__count', { opacity: 0, scale: 0.9, duration: 0.35, ease: 'power2.in' }, 0.1);
+      // the counter goes; the ring spirals in to the middle...
+      tl.to('.pre__count', { opacity: 0, scale: 0.85, duration: 0.4, ease: 'power2.in' }, 0);
+      items.forEach((it, i) => tl.to(it, { x: Math.cos(ring[i].a + spin + 1.4) * R * 0.18, y: Math.sin(ring[i].a + spin + 1.4) * R * 0.18, rotation: '+=40', scale: 0.8, duration: 0.55, ease: 'power3.in' }, 0.05 + i * 0.012));
+      // ...then fans out evenly across where her name will be
+      items.forEach((it, i) => tl.to(it, { x: left + ((i + 0.5) / N) * width, y: 0, rotation: ((i * 37) % 20) - 10, scale: 1, duration: 0.7, ease: 'expo.out' }, 0.62 + i * 0.02));
+      // each sticker peels off in turn, uncovering the letters under it
       items.forEach((it, i) => {
-        tl.to(it, { x: -nb.width / 2 - (N - i) * gap, y: 0, rotation: ((i * 37) % 24) - 12, scale: 0.92, duration: 0.8, ease: 'expo.inOut' }, 0.15 + i * 0.015);
+        const at = 1.45 + i * 0.075;
+        tl.to(it, { y: -60, rotation: '+=35', scale: 0, duration: 0.45, ease: 'back.in(1.6)' }, at);
+        const mine = letters.filter((_, j) => Math.min(N - 1, Math.floor((j / letters.length) * N)) === i);
+        tl.to(mine, { opacity: 1, yPercent: 0, duration: 0.6, ease: 'expo.out', stagger: 0.03 }, at + 0.12);
       });
-      // the row slides across, leaving the name behind it
-      const sweep = nb.width + N * gap + size;
-      tl.to(items, { x: `+=${sweep}`, duration: 1.15, ease: 'power2.inOut' }, 1.05);
-      tl.fromTo(name, { clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% 0% -20% 0)', duration: 1.15, ease: 'power2.inOut' }, 1.05);
-      tl.to(items, { scale: 0, duration: 0.3, ease: 'back.in(2)', stagger: 0.02 }, 2.0);
-      tl.call(() => { character.splash = true; }, [], 2.15);           // she steps up under her name
+      tl.call(() => { character.splash = true; }, [], 1.45 + N * 0.075 + 0.3);   // she steps up under her name
       await tl;
-      await new Promise(r => setTimeout(r, 1000));
+      await new Promise(r => setTimeout(r, 1100));
       if (killed) return;
       // the paper lifts with a bowed edge while she walks out to the summit
       const bow = Math.min(innerHeight * 0.22, 220), p = { v: 0 };
@@ -91,7 +99,7 @@ export default function Preloader() {
       <div className="pre__top"><span>{loader.name}</span><span>{loader.role}</span></div>
       <div className="pre__mid">
         <div className="pre__count"><span className="pre__num" ref={num}>0</span><sup>%</sup><small>loading</small></div>
-        <p className="pre__name">{loader.name}</p>
+        <p className="pre__name" aria-label={loader.name}>{[...loader.name].map((c, i) => <span key={i} className="pre__l">{c === ' ' ? '\u00a0' : c}</span>)}</p>
         {stickers.map((s, i) => (
           <span key={i} className={`stk${'img' in s ? (s.face ? ' stk--face' : ' stk--shot') : ''}`}>
             {'img' in s ? <img src={s.img} alt="" draggable={false} /> : <span className="stk__svg" dangerouslySetInnerHTML={{ __html: s.svg }} />}

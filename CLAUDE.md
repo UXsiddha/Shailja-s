@@ -11,9 +11,17 @@ saved in `legacy/site-v0129-before-glass/`, and the older sites are in `legacy/`
 
 The site now (0130) is a React app on Lenis smooth scroll with two pages and a tiny History API router (`lib/route.ts`):
 - **Home (`/`)** (0133) opens with a daylight mountain journey after **oorjakapoor.com**, the owner's main reference.
-  - **Journey** (`Journey.tsx`, `lib/mountain.ts`), 0134: pinned through 480vh. A snow mountain (an image from `sceneImage()`), a clear sky and the sun's glare, with the hero text from the start. Her live pin (`Companion.tsx`) walks the dashed trail past the stops (Work, Experience, About me, Let's connect), and the walked part turns orange. A glass card names the next stop. After the journey she docks at the lower right and follows the sections.
-  - **Her** (the pin, and the About book portrait) is the owner's character rig (`src/lib/character-rig.js`, a copy of `character-rig.js`, via `lib/rig.ts` and `Live.tsx`). The owner asked for it, so the old "no moving face" rule no longer applies to the rig. Without WebGL2 her picture, as shared, shows instead.
-  - **Work** (`Work.tsx`, `lib/strip.ts`) is the VEKTOR LAB curved strip in light mode: a glass-rim post pass with the sun's glare (no coloured lights), block reveals, a scramble title and a detail sheet. The pinned scroll drives it. Never call `loseContext` in its cleanup: React remounts reuse the canvas.
+  - **Journey** (`Journey.tsx`), 0135:
+    - pinned through 480vh;
+    - the mountain is painted once by a shader (`lib/terrain.ts`; the faceted `sceneImage()` is the fallback) under a clear sky and the sun's glare, with drifting cloud and spindrift (`.cl`, `.drift`);
+    - the hero text shows from the start;
+    - an orange line climbs the dashed trail past the stops, and a glass card names the next one.
+  - **Her** (`Character.tsx`, `lib/character.ts`) is one whole live figure from the owner's rig (`src/lib/character-rig.js`, a copy that sizes by layout width).
+    - She goes splash → summit (`character.summit`, published by the journey) → each section's place (`spotFor`).
+    - Interaction: hover, idle, scroll and tap reactions. No speech bubbles.
+    - The owner asked for the rig, so the old "no moving face" rule does not apply to it.
+  - **Work** (`Work.tsx`) follows oorjakapoor.com/work in the light theme: rows between hairlines with drifting gallery strips (`workGallery` in `content.ts`). The pictures bend (`lib/bend.ts`).
+  - **Preloader** (`Preloader.tsx`, `lib/stickers.ts`): stickers on cream paper, after motionsites.ai/design/sticker-type.
   - **Then** Experience (the card hand, 0131), About me (a link to the book) and the footer (the far ranges).
   - **Type:** Instrument Serif headings and Inter. Accent: orange `#F26B3A`.
 - **About (`/about`)**, `AboutBook.tsx`, after **howtotalktowhitekidsaboutracism.com**:
@@ -49,8 +57,7 @@ npm run dev      # http://localhost:5173
 npm run build    # tsc --noEmit + vite build → dist/
 ```
 
-The project is **not a git repository**. Before any rewrite, copy the files you'll change into a new
-`legacy/<name>/` folder (that is how every earlier version is kept).
+Since 0135 this folder **is a git repository**, pushed to **github.com/UXsiddha/Shailja-s** (`main`), at the owner's request. Commit and push when the owner asks to update the repo. `.gitignore` keeps out `node_modules`, `dist`, `.claude/settings.local.json` and a personal document in the folder (`BirthCertificate_*.pdf`): never commit it. Earlier versions are still copied into `legacy/<name>/` before a rewrite.
 
 ## Files
 - `src/content.ts`: **all copy lives here**. `home` is the new hero; everything below it is the previous site's copy.
@@ -66,7 +73,7 @@ The project is **not a git repository**. Before any rewrite, copy the files you'
 
 ## Rules the owner has set (follow them)
 1. **Never publish without asking.** `scripts/publish-homepage.sh` rsyncs into `~/portfolio-case-studies/homepage` and pushes. That clone's origin is UXsiddha/shailjasPortfolio; its upstream is HelljaShailja/portfolio-case-studies. Decisions up to 0134 were published on 2026-12-15 at the owner's request. `/about` is a client route: publishing needs a `404.html` copy of `index.html` (or a hash route) for direct visits.
-2. **Log every change of direction** as a new `decisions/NNNN-*.md` (next is **0135**) and a row in `decisions/README.md`. When something is reversed, mark the old row "Superseded by" or "Reverted by NNNN"; don't rewrite old files.
+2. **Log every change of direction** as a new `decisions/NNNN-*.md` (next is **0136**) and a row in `decisions/README.md`. When something is reversed, mark the old row "Superseded by" or "Reverted by NNNN"; don't rewrite old files.
 3. **Copy goes in `src/content.ts`.**
 4. **Never invent facts about Shailja** (decision 0007). Unknowns are visible `[bracketed placeholders]` (rendered dashed by `Ph` in `Experience.tsx`), e.g. `[Your photo]`, `[City]`, `[email — to supply]`. New text must come from copy already on the site.
 5. **No copying or hotlinking reference sites' images.** Openly licensed photos (Wikimedia Commons) are fine, credited on the page with licence and changes. Otherwise render your own (as with the footer clouds).
@@ -112,7 +119,8 @@ The project is **not a git repository**. Before any rewrite, copy the files you'
 - **0131:** Experience as a hand of tilted glass cards (after sujitpradhan.com's "My Journey").
 - **0132:** the home page as an immersive light pixel world after sanskritipamnani.vercel.app (superseded).
 - **0133:** the mountain journey after oorjakapoor.com with her live rig; Work as the VEKTOR LAB strip in light mode.
-- **0134 (current):** snow mountain, sunlight glare (no colourful backgrounds), hero text from the start, her live pin walks the trail then follows the sections (`Companion.tsx`), Work fixed; published.
+- **0134:** snow mountain, sunlight glare (no colourful backgrounds), hero text from the start, her live pin walks the trail then follows the sections, Work fixed; published.
+- **0135 (current):** a shader-painted mountain with motion (`lib/terrain.ts`); her whole live figure from splash to summit to sections (`Character.tsx`); a sticker preloader; smoother transitions; Work after oorjakapoor.com/work; the repo is now UXsiddha/Shailja-s.
 
 ## Open items / placeholders
 - Email, LinkedIn and `site.location` are still placeholders in `content.ts` (for when contact returns).

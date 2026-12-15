@@ -81,6 +81,14 @@ export default function Journey() {
         <div className="jr-h__sky" aria-hidden="true" />
         <div className="jr-h__cam" ref={cam} aria-hidden="true">
           <img className="jr-h__img" src={img} alt="" width={W} height={H} draggable={false} />
+          {/* motion on the mountain: a sea of cloud drifting round its foot, a wisp crossing the face, and
+              snow blowing off the summit (soft gradients, transforms and opacity only) */}
+          <div className="jr-h__weather">
+            {[[180, 800, 620, 0], [640, 860, 700, 1], [1120, 820, 640, 2], [1480, 880, 560, 3], [-120, 900, 600, 4], [900, 930, 820, 5]].map(([x, y, w, i]) =>
+              <span key={i} className={`cl cl--${i % 3}`} style={{ left: x, top: y, width: w, animationDelay: `${-i * 7}s` }} />)}
+            <span className="cl cl--wisp" style={{ left: 760, top: 520, width: 520 }} />
+            {[0, 1, 2, 3].map(i => <span key={i} className="drift" style={{ left: PEAK.x - 10, top: PEAK.y + 8 + i * 9, animationDelay: `${i * 1.4}s` }} />)}
+          </div>
           <svg className="jr-h__svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H}>
             <path ref={path} d={d} fill="none" stroke="#FFFFFF" strokeWidth="3" strokeDasharray="6 9" strokeLinecap="round" opacity=".95" />
             <path ref={done} d={d} fill="none" stroke="#F26B3A" strokeWidth="3.4" strokeLinecap="round" />

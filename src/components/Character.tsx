@@ -4,8 +4,9 @@
  * layout leaves free (beside the work, by the experience cards, next to the about text, over the footer's
  * ranges), turning towards where she is going, and settles with a nod, a smile or a wink. Her picture
  * ends at the waist, so that edge fades away, as if she stands behind whatever is below her.
- * She watches the pointer; tap her and she reacts (sunglasses, nose, cheek, hair, shirt). No speech
- * bubbles. Transforms only (the canvas keeps one size; she is moved and scaled as a whole).
+ * She watches the pointer, glances the way the page scrolls (a fast flick surprises her), smiles and nods
+ * when you point at her, does something small on her own when the page is quiet, and reacts to taps
+ * (sunglasses, nose, cheek; elsewhere a different reaction each time). No speech bubbles. Transforms only (the canvas keeps one size; she is moved and scaled as a whole).
  * Reduced motion: she jumps to each place, calm. No WebGL2: her picture, as shared. */
 import { useEffect, useRef, useState } from 'react';
 import { story } from '../content';
@@ -84,26 +85,50 @@ export default function Character() {
       }
     };
     gsap.ticker.add(tick);
-    const move = (e: PointerEvent) => {
-      const b = el.getBoundingClientRect(); if (!rig.current) return;
-      rig.current.lookAt((e.clientX - (b.left + b.width * 0.52)) / (innerWidth * 0.4), (e.clientY - (b.top + b.height * 0.36)) / (innerHeight * 0.4));
+    // she follows the pointer with her eyes and head; while the page scrolls she glances the way it goes,
+    // and a fast flick surprises her
+    let px = innerWidth / 2, py = innerHeight / 2, lastY = scrollY, lastAct = performance.now(), flick = 0;
+    const look = (sy = 0) => {
+      const b = el.getBoundingClientRect(), R = rig.current; if (!R) return;
+      R.lookAt((px - (b.left + b.width * 0.52)) / (innerWidth * 0.4), (py - (b.top + b.height * 0.36)) / (innerHeight * 0.4) + sy);
+    };
+    const move = (e: PointerEvent) => { px = e.clientX; py = e.clientY; lastAct = performance.now(); look(); };
+    const scroll = () => {
+      const v = scrollY - lastY; lastY = scrollY; lastAct = performance.now();
+      look(Math.max(-0.6, Math.min(0.6, v * 0.02)));
+      const R = rig.current; if (!R || rm) return;
+      if (Math.abs(v) > 120 && performance.now() > flick) { flick = performance.now() + 4000; R.express('surprised'); setTimeout(() => R.express('smile'), 1200); }
     };
     addEventListener('pointermove', move, { passive: true });
+    addEventListener('scroll', scroll, { passive: true });
+    // when the page is quiet for a while she does something small on her own
+    const IDLE: ('nod' | 'shades' | 'talk' | 'groove')[] = ['nod', 'shades', 'talk', 'nod', 'groove'];
+    let n = 0;
+    const idle = setInterval(() => {
+      const R = rig.current; if (!R || rm || document.hidden) return;
+      if (performance.now() - lastAct > 6500) { R.move(IDLE[n++ % IDLE.length]); lastAct = performance.now(); }
+    }, 1500);
     let ok = true; intro.then(() => { if (ok) setTimeout(() => rig.current?.move('peek'), 200); });
-    return () => { ok = false; gsap.ticker.remove(tick); removeEventListener('pointermove', move); };
+    return () => { ok = false; gsap.ticker.remove(tick); removeEventListener('pointermove', move); removeEventListener('scroll', scroll); clearInterval(idle); };
   }, []);
 
+  const taps = useRef(0);
   const tap = (e: React.MouseEvent<HTMLButtonElement>) => {
     const R = rig.current; if (!R) return;
     const b = cv.current!.getBoundingClientRect(), h = R.hit((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height);
-    if (h === 'shades') R.move('shades'); else if (h === 'nose') { R.express('laugh'); R.move('nod'); } else if (h === 'cheek') R.express('shy');
-    else if (h === 'hair') R.move('shake'); else if (h === 'shirt') R.move('groove'); else { R.express('surprised'); R.move('talk'); }
+    if (h === 'shades') { R.move('shades'); return; }
+    if (h === 'nose') { R.express('laugh'); R.move('nod'); return; }
+    if (h === 'cheek') { R.express('shy'); return; }
+    // anywhere else: a different reaction each time
+    const seq: [Face, 'nod' | 'shake' | 'talk' | 'groove' | 'peek'][] = [['laugh', 'talk'], ['wink', 'nod'], ['surprised', 'shake'], ['smile', 'groove'], ['skeptical', 'talk'], ['laugh', 'peek']];
+    const [f, m] = seq[taps.current++ % seq.length]; R.express(f); R.move(m);
   };
+  const hover = (on: boolean) => { const R = rig.current; if (!R) return; if (on) { R.express('smile'); R.move('nod'); } };
 
   return (
     <div className={`char${on ? ' is-on' : ''}${front ? ' is-front' : ''}`} ref={root} style={{ width: BOX, height: BOX }}>
       {none ? <img className="char__art" src="/assets/avatar/shailja.webp" alt="" draggable={false} /> : <canvas className="char__art" ref={cv} />}
-      <button type="button" className="char__hit" onClick={tap} aria-label={story.hearts} />
+      <button type="button" className="char__hit" onClick={tap} onPointerEnter={() => hover(true)} onFocus={() => hover(true)} aria-label={story.hearts} />
     </div>
   );
 }
