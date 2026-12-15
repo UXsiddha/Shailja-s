@@ -4,8 +4,6 @@ Read this first. It is the complete handover of an ongoing design/build project 
 after decision 0130). The decision log in `decisions/` has the full history; this file is the current state,
 the rules the owner has set, and how to work here.
 
-> **Current hero (0137):** the 0134 climb. Where the notes below mention `Character.tsx`, `lib/terrain.ts`, the painted mountain or her whole figure on the summit, read `Companion.tsx` (her live round pin walking the trail, then docked bottom right, with speech bubbles) and the faceted `sceneImage()` instead.
-
 ## What this is
 A personal portfolio for **Shailja Sharma, product designer at Bajaj Finserv Health** (health insurance and
 benefits). On 2026-12-15 (decision 0130) the owner asked to "change everything". The 0129 isometric site is
@@ -75,7 +73,7 @@ Since 0135 this folder **is a git repository**, pushed to **github.com/UXsiddha/
 
 ## Rules the owner has set (follow them)
 1. **Never publish without asking.** `scripts/publish-homepage.sh` rsyncs into `~/portfolio-case-studies/homepage` and pushes. That clone's origin is UXsiddha/shailjasPortfolio; its upstream is HelljaShailja/portfolio-case-studies. Decisions up to 0134 were published on 2026-12-15 at the owner's request. `/about` is a client route: publishing needs a `404.html` copy of `index.html` (or a hash route) for direct visits.
-2. **Log every change of direction** as a new `decisions/NNNN-*.md` (next is **0138**) and a row in `decisions/README.md`. When something is reversed, mark the old row "Superseded by" or "Reverted by NNNN"; don't rewrite old files.
+2. **Log every change of direction** as a new `decisions/NNNN-*.md` (next is **0139**) and a row in `decisions/README.md`. When something is reversed, mark the old row "Superseded by" or "Reverted by NNNN"; don't rewrite old files.
 3. **Copy goes in `src/content.ts`.**
 4. **Never invent facts about Shailja** (decision 0007). Unknowns are visible `[bracketed placeholders]` (rendered dashed by `Ph` in `Experience.tsx`), e.g. `[Your photo]`, `[City]`, `[email — to supply]`. New text must come from copy already on the site.
 5. **No copying or hotlinking reference sites' images.** Openly licensed photos (Wikimedia Commons) are fine, credited on the page with licence and changes. Otherwise render your own (as with the footer clouds).
@@ -124,7 +122,8 @@ Since 0135 this folder **is a git repository**, pushed to **github.com/UXsiddha/
 - **0134:** snow mountain, sunlight glare (no colourful backgrounds), hero text from the start, her live pin walks the trail then follows the sections, Work fixed; published.
 - **0135:** a shader-painted mountain with motion (`lib/terrain.ts`); her whole live figure from splash to summit to sections (`Character.tsx`); a sticker preloader; smoother transitions; Work after oorjakapoor.com/work; the repo is now UXsiddha/Shailja-s.
 - **0136:** her motion fixed in `Character.tsx`: frame-rate independent glide, taps that return to her resting face, sleepy after 25s idle, no random moves, no moves under reduced motion.
-- **0137 (current):** back to the exact 0134 hero (faceted mountain, `Companion.tsx` pin walking the trail with her lines in a bubble), with better acting. 0135/0136 hero in `legacy/hero-v0136-summit-figure/`. The sticker preloader, Work and transitions from 0135 stay.
+- **0137:** back to the exact 0134 hero (faceted mountain, `Companion.tsx` pin walking the trail with her lines in a bubble), with better acting. 0135/0136 hero in `legacy/hero-v0136-summit-figure/`. The sticker preloader, Work and transitions from 0135 stay.
+- **0138 (current):** back to 0136 exactly (painted mountain, her whole figure from the preloader to the summit to each section). 0137 saved in `legacy/hero-v0137-climb-pin/`.
 
 ## Open items / placeholders
 - Email, LinkedIn and `site.location` are still placeholders in `content.ts` (for when contact returns).

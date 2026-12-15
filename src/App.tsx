@@ -13,7 +13,7 @@ import About from './components/About';
 import Ending from './components/Ending';
 import AboutBook from './components/AboutBook';
 import Preloader from './components/Preloader';
-import Companion from './components/Companion';
+import Character from './components/Character';
 import { startSmoothScroll } from './lib/scroll';
 import { usePath } from './lib/route';
 
@@ -33,7 +33,7 @@ export default function App() {
         <main className="page page--about"><AboutBook /></main>
       ) : (
         <>
-          <Companion />
+          <Character />
           <main className="page">
             <Journey />
             <Work />
