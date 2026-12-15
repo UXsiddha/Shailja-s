@@ -55,16 +55,6 @@ html.is-bending body { pointer-events: none; }
 .jr-h__sky { position: absolute; inset: 0; background: linear-gradient(180deg, #8FB9E6 0%, #B5D2F0 34%, #DCE8F6 62%, #EEF3F9 100%); }
 .jr-h__cam { position: absolute; left: 0; top: 0; width: 1600px; height: 1000px; transform-origin: 0 0; will-change: transform; }
 .jr-h__img, .jr-h__svg { position: absolute; inset: 0; width: 1600px; height: 1000px; display: block; user-select: none; }
-/* weather on the mountain (scene units, inside the camera) */
-.jr-h__weather { position: absolute; inset: 0; pointer-events: none; }
-.cl { position: absolute; height: 150px; margin-left: -300px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .95), rgba(250, 252, 255, .75) 45%, rgba(240, 246, 252, 0)); animation: cloud 46s ease-in-out infinite alternate; will-change: transform; }
-.cl--1 { height: 120px; animation-duration: 58s; } .cl--2 { height: 170px; animation-duration: 40s; opacity: .9; }
-.cl--wisp { height: 60px; opacity: .55; animation: wisp 34s ease-in-out infinite alternate; }
-@keyframes cloud { from { transform: translateX(-70px) scaleX(1); } to { transform: translateX(90px) scaleX(1.12); } }
-@keyframes wisp { from { transform: translateX(-120px); opacity: .2; } 50% { opacity: .6; } to { transform: translateX(160px); opacity: .25; } }
-/* snow blown off the summit by the wind, streaming away from the sun */
-.drift { position: absolute; width: 200px; height: 34px; margin-top: -17px; transform-origin: 0 50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0)); opacity: 0; animation: drift 5.6s ease-out infinite; }
-@keyframes drift { 0% { transform: translate(0, 0) scale(.2, .6); opacity: 0; } 20% { opacity: .85; } 100% { transform: translate(-240px, 40px) scale(1.5, 1.2); opacity: 0; } }
 .jr-h__svg { overflow: visible; }
 /* the sun's glare: a white core, a warm bloom washing the upper right, a long soft streak and three faint
    flare discs along the diagonal; it breathes very slowly (opacity and scale only) */
@@ -115,16 +105,32 @@ html.is-held .jr-h__copy > * { animation-play-state: paused; }
   .jr-h__sun { right: 6vw; top: 4vh; }
 }
 
-/* ============ Her, the whole character (Character.tsx, 0135) ============ */
-.char { position: fixed; left: 0; top: 0; z-index: 30; transform-origin: 50% 100%; pointer-events: none; opacity: 0; transition: opacity .8s; will-change: transform; }
-.char.is-on { opacity: 1; }
-.char.is-front { z-index: 130; }
-html.is-dark .char { display: none; }
-/* her picture ends at the waist: that edge fades away */
-.char__art { display: block; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(#000 74%, transparent 97%); mask-image: linear-gradient(#000 74%, transparent 97%); }
-.char__hit { position: absolute; left: 22%; right: 18%; top: 6%; bottom: 14%; padding: 0; border: 0; background: none; cursor: default; pointer-events: auto; border-radius: 40% 40% 20% 20%; }
-.char__hit:focus-visible { outline: 2px solid #172033; outline-offset: 4px; }
+/* ============ Her, travelling with you (Companion.tsx) ============ */
+.buddy { position: fixed; left: 0; top: 0; z-index: 30; width: 104px; pointer-events: none; opacity: 0; transition: opacity .6s; will-change: transform; }
+.buddy.is-shown { opacity: 1; }
+html.is-dark .buddy { display: none; }
+.buddy__pin { position: relative; display: block; width: 104px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.buddy__frame { position: relative; display: block; width: 104px; height: 104px; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #FFF6E8, #F6DCC4); box-shadow: 0 0 0 3px #fff, 0 14px 30px -10px rgba(20, 30, 60, .45); }
+/* the rig draws her whole picture; the frame shows her face and shoulders */
+.buddy__frame canvas, .buddy__frame img { position: absolute; width: 230%; height: 230%; left: -67%; top: -42%; display: block; }
+.buddy__tip { position: absolute; left: 50%; bottom: -9px; width: 16px; height: 16px; translate: -50% 0; rotate: 45deg; background: #fff; border-radius: 0 0 4px 0; box-shadow: 4px 4px 10px -4px rgba(20, 30, 60, .35); z-index: -1; }
+.buddy.is-docked .buddy__tip { opacity: 0; }
+.buddy__say { position: absolute; right: calc(100% + 14px); bottom: 34px; width: max-content; max-width: 260px; margin: 0; padding: 11px 15px; border-radius: 16px 16px 4px 16px;
+  background: #fff; color: #172033; font: 500 14.5px/1.4 var(--sans); box-shadow: 0 14px 30px -14px rgba(20, 30, 60, .45);
+  opacity: 0; translate: 8px 0; transition: opacity .35s, translate .5s var(--ease-out); }
+.buddy.is-talking .buddy__say { opacity: 1; translate: 0 0; }
+/* on the trail her words go to her right, clear of the hero text */
+.buddy:not(.is-docked) .buddy__say { right: auto; left: calc(100% + 14px); border-radius: 16px 16px 16px 4px; translate: -8px 0; }
+.buddy:not(.is-docked).is-talking .buddy__say { translate: 0 0; }
+@media (max-width: 760px) {
+  .buddy, .buddy__pin { width: 76px; } .buddy__frame { width: 76px; height: 76px; }
+  .buddy__say { max-width: 62vw; font-size: 13.5px; bottom: 22px; }
+  .buddy:not(.is-docked) .buddy__say { left: 50%; right: auto; bottom: calc(100% + 12px); translate: -50% 6px; border-radius: 16px; max-width: 70vw; }
+  .buddy:not(.is-docked).is-talking .buddy__say { translate: -50% 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .jr-h__copy > * { opacity: 1; translate: none; animation: none; }
-  .jr-h__sun, .jr-h__cue::after, .cl, .drift { animation: none; } .drift { display: none; } .jr-h__cardLabel { animation: none; }
+  .jr-h__sun, .jr-h__cue::after { animation: none; } .jr-h__cardLabel { animation: none; }
+  .buddy__say { transition: none; }
 }
